@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,7 +80,8 @@ fun ListScreen(
     val listState = rememberLazyListState()
     LaunchedEffect(state.highlight) { if (state.highlight != null) listState.animateScrollToItem(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxWidth < COMPACT_WIDTH
+        // 글자를 크게 키운 사람은 같은 폭에 글자가 덜 들어가므로, 글자 배율만큼 폭을 좁게 본다.
+        val compact = maxWidth / LocalDensity.current.fontScale < COMPACT_WIDTH
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

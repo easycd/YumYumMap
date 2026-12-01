@@ -133,6 +133,7 @@ private fun CardContent(
                     style = NyamTheme.type.caption,
                     color = NyamTheme.colors.ink2,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
