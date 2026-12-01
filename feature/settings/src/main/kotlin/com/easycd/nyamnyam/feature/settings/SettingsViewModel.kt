@@ -42,6 +42,8 @@ data class SettingsUiState(
     val placeCount: Int = 0,
     val lastBackupAt: Instant? = null,
     val creating: BackupPhase = BackupPhase.Idle,
+    /** 방금 만든 백업 파일 이름(확장자 빼고). 저장 창에서 이름을 바꿨으면 바꾼 이름이다. */
+    val savedName: String? = null,
     val restoring: Boolean = false,
     val notice: Notice? = null,
 )
@@ -114,7 +116,8 @@ class SettingsViewModel
             viewModelScope.launch {
                 when (val result = createBackup(target)) {
                     is Outcome.Ok -> {
-                        local.update { it.copy(creating = BackupPhase.Done) }
+                        val name = result.value?.substringBeforeLast('.')
+                        local.update { it.copy(creating = BackupPhase.Done, savedName = name) }
                         effectChannel.send(SettingsEffect.BackupCreated)
                     }
                     is Outcome.Fail ->

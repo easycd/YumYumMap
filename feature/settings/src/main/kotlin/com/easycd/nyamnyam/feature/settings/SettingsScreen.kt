@@ -111,7 +111,7 @@ fun SettingsScreen(
             stringResource(it.label())
         }, { onEvent(SettingsEvent.ThemePicked(it)) })
         GroupLabel(stringResource(R.string.settings_backup))
-        BackupRows(state, backupName().substringBeforeLast("."), onCreateBackup, onRestore)
+        BackupRows(state, state.savedName ?: backupName().substringBeforeLast("."), onCreateBackup, onRestore)
         state.lastBackupAt?.let {
             Text(
                 stringResource(R.string.settings_last_backup, formatDate(it)),

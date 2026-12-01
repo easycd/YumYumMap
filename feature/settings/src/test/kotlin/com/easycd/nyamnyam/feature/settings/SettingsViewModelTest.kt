@@ -129,4 +129,17 @@ class SettingsViewModelTest {
             }
             assertEquals(listOf(place(1).name), repo.current.map { it.name })
         }
+
+    @Test
+    @DisplayName("저장 창에서 파일 이름을 바꿨으면 그 이름으로 '저장했어요'를 보여 준다")
+    fun savedName() =
+        runTest {
+            backups.savedName = "우리집 맛집.nyam"
+            val vm = viewModel()
+            vm.state.test {
+                vm.onEvent(SettingsEvent.BackupTargetPicked("content://backup"))
+                assertEquals("우리집 맛집", expectMostRecentItem().savedName)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }

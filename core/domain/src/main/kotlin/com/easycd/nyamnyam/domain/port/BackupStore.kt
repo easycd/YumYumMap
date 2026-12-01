@@ -17,4 +17,7 @@ interface BackupStore {
 
     /** 맛집과 사진을 읽어 들인다. 사진은 앱 전용 폴더로 복사된 상태로 돌려준다. */
     suspend fun read(source: BackupLocation): Outcome<List<Place>>
+
+    /** 사용자가 저장 창에서 정한 파일 이름(확장자 포함). 알 수 없으면 null. */
+    suspend fun displayName(location: BackupLocation): String? = null
 }

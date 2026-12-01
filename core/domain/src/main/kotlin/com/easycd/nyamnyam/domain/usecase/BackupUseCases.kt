@@ -23,9 +23,14 @@ class CreateBackup
         private val settings: SettingsStore,
         private val time: TimeProvider,
     ) {
-        suspend operator fun invoke(target: BackupLocation): Outcome<Unit> =
-            backups.write(target, places.getAll()).also {
-                if (it is Outcome.Ok) settings.setLastBackupAt(time.now())
+        /** 성공하면 실제로 저장된 파일 이름(사용자가 바꿨을 수 있다)을 돌려준다. 알 수 없으면 null. */
+        suspend operator fun invoke(target: BackupLocation): Outcome<String?> =
+            when (val written = backups.write(target, places.getAll())) {
+                is Outcome.Ok -> {
+                    settings.setLastBackupAt(time.now())
+                    Outcome.Ok(backups.displayName(target))
+                }
+                is Outcome.Fail -> written
             }
     }
 

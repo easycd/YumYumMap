@@ -163,6 +163,11 @@ class FakeBackupStore(
         places: List<Place>,
     ): Outcome<Unit> = writeResult.also { if (it is Outcome.Ok) written = places }
 
+    /** 저장 창에서 사용자가 정한 이름 */
+    var savedName: String? = null
+
+    override suspend fun displayName(location: BackupLocation) = savedName
+
     override suspend fun inspect(source: BackupLocation): Outcome<BackupInfo> =
         when (val r = readResult) {
             is Outcome.Ok -> Outcome.Ok(BackupInfo(r.value.size, T0, "1.0.0.0"))

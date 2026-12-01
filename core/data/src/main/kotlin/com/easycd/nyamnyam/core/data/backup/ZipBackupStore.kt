@@ -1,6 +1,7 @@
 package com.easycd.nyamnyam.core.data.backup
 
 import android.content.Context
+import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import com.easycd.nyamnyam.core.data.photo.PhotoFiles
 import com.easycd.nyamnyam.domain.common.AppError
@@ -62,6 +63,15 @@ class ZipBackupStore
                     }
                 }
                 Outcome.Ok(Unit)
+            }
+
+        override suspend fun displayName(location: BackupLocation): String? =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver
+                        .query(location.uri.toUri(), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                }.getOrNull()
             }
 
         override suspend fun inspect(source: BackupLocation): Outcome<BackupInfo> =
