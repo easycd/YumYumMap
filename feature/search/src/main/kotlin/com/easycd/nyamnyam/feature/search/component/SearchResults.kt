@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.category.label
 import com.easycd.nyamnyam.core.ui.component.CategoryPin
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
+import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.domain.model.RegionFilter
@@ -193,9 +194,8 @@ private fun Crumb(
         color = if (current) NyamTheme.colors.accent else NyamTheme.colors.ink2,
         modifier =
             Modifier
-                .heightIn(
-                    min = 40.dp,
-                ).clip(RoundedCornerShape(8.dp))
+                .heightIn(min = Dimens.touch)
+                .clip(RoundedCornerShape(8.dp))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(8.dp),
     )

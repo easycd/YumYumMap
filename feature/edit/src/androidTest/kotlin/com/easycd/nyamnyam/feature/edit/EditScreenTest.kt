@@ -77,4 +77,22 @@ class EditScreenTest {
 
         assertTrue(EditEvent.NameChanged("골목 손칼국수") in events)
     }
+
+    @Test
+    fun tabletopKeepsPhotosOnTopAndSaveBelow() {
+        rule.setContent {
+            NyamTheme { TabletopEditScreen(EditUiState(loaded = true), onEvent = { events += it }, onAddPhoto = {}) }
+        }
+
+        val photos = rule.onNodeWithText(context.getString(R.string.edit_photos)).fetchSemanticsNode().boundsInRoot
+        val name = rule.onNodeWithText(context.getString(R.string.edit_name)).fetchSemanticsNode().boundsInRoot
+        assertTrue(photos.top < name.top)
+        rule
+            .onNodeWithText(
+                context.getString(R.string.edit_save),
+                useUnmergedTree = true,
+            ).performScrollTo()
+            .performClick()
+        assertTrue(EditEvent.SaveClicked in events)
+    }
 }

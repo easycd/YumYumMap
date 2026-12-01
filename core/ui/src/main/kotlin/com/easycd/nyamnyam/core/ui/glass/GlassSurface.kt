@@ -119,7 +119,7 @@ private fun Modifier.glassFill(
     val tint = if (level == GlassLevel.Strong) colors.glassStrong else colors.glass
     val haze = LocalHazeState.current
     if (!blurSupported || haze == null || !LocalGlassBlur.current) {
-        val fallback = if (level == GlassLevel.Strong) colors.glassStrong.copy(alpha = .98f) else colors.glassOpaque
+        val fallback = if (level == GlassLevel.Strong) colors.glassStrong.copy(alpha = 1f) else colors.glassOpaque
         return drawWithCache { onDrawBehind { drawRect(fallback) } }
     }
     val style =

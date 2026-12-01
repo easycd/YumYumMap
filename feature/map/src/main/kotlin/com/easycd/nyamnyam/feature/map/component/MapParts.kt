@@ -39,7 +39,7 @@ fun CategoryOnlyChip(
         onClickLabel = stringResource(R.string.map_only_category_cd, label),
     ) {
         Row(
-            Modifier.heightIn(min = 40.dp).padding(start = 14.dp, end = 10.dp),
+            Modifier.heightIn(min = Dimens.touch).padding(start = 14.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

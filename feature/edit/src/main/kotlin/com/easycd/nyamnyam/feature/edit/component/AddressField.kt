@@ -14,10 +14,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -81,6 +83,7 @@ fun AddressField(
                 tint = c.accent,
                 iconSize = 21.dp,
             )
+            Spacer(Modifier.width(Dimens.gap))
             PlainIconButton(
                 NyamIcons.Gps,
                 stringResource(R.string.edit_gps_cd),
@@ -124,6 +127,8 @@ private fun AddressInput(
 /** 찾는 동안 칸 위로 빛이 지나간다. */
 @Composable
 private fun Modifier.sweep(light: Color): Modifier {
+    // '애니메이션 줄이기'를 켰으면 빛을 움직이지 않는다. 찾는 중이라는 건 아래 안내 글이 알려 준다.
+    if (NyamTheme.motion.reduced) return this
     val transition = rememberInfiniteTransition(label = "sweep")
     val t by transition.animateFloat(
         -1f,

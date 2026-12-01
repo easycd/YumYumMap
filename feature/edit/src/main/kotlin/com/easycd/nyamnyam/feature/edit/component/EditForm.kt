@@ -33,6 +33,8 @@ fun EditForm(
     state: EditUiState,
     onEvent: (EditEvent) -> Unit,
     onAddPhoto: (PhotoSource) -> Unit,
+    /** 플립 탁상 모드에서는 사진을 위쪽 반에 따로 두므로 여기서는 뺀다. */
+    showPhotos: Boolean = true,
 ) {
     NameField(state, onEvent)
     FormField(stringResource(R.string.edit_category)) {
@@ -47,7 +49,7 @@ fun EditForm(
     FormField(stringResource(R.string.edit_rating)) {
         RatingsBox(state.draft.rating) { kind, v -> onEvent(EditEvent.RatingChanged(kind, v)) }
     }
-    PhotoSection(state, onEvent, onAddPhoto)
+    if (showPhotos) PhotoSection(state, onEvent, onAddPhoto)
     FormField(stringResource(R.string.edit_parking)) {
         SegmentedControl(
             options = Parking.entries,
@@ -119,7 +121,7 @@ private fun AddressSection(
 
 /** 사진 최대 5장. */
 @Composable
-private fun PhotoSection(
+internal fun PhotoSection(
     state: EditUiState,
     onEvent: (EditEvent) -> Unit,
     onAddPhoto: (PhotoSource) -> Unit,

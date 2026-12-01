@@ -1,5 +1,7 @@
 package com.easycd.nyamnyam.feature.map.component
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
@@ -11,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -61,8 +65,11 @@ fun PinsMap(
 ) {
     val camera = rememberCameraPositionState { position = CameraPosition(SEOUL, 11.0) }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    LaunchedEffect(state.filter.region, state.filter.category, state.pins.isNotEmpty()) { fitTo(camera, state.pins) }
-    LaunchedEffect(Unit) { moveRequests().collect { camera.animate(CameraUpdate.scrollTo(it.latLng())) } }
+    val reduced = NyamTheme.motion.reduced
+    LaunchedEffect(state.filter.region, state.filter.category, state.pins.isNotEmpty()) {
+        fitTo(camera, state.pins, reduced)
+    }
+    LaunchedEffect(Unit) { moveRequests().collect { camera.go(CameraUpdate.scrollTo(it.latLng()), reduced) } }
     Box(modifier.onSizeChanged { size = it }) {
         NaverMap(
             cameraPositionState = camera,
@@ -129,6 +136,7 @@ private fun PinPopupAnchor(
     onOpenPlace: (PlaceId) -> Unit,
 ) {
     val density = LocalDensity.current
+    val reduced = NyamTheme.motion.reduced
     var popupHeight by remember { mutableStateOf(0) }
     // 카메라가 움직일 때마다 다시 그려 핀을 따라간다.
     val point = camera.position.let { camera.projection?.toScreenLocation(pin.location.latLng()) } ?: return
@@ -136,7 +144,11 @@ private fun PinPopupAnchor(
     LaunchedEffect(pin.location, popupHeight) {
         val room = with(density) { 120.dp.toPx() }
         val needed = popupHeight + room - pinTop
-        if (popupHeight > 0 && needed > 0) camera.animate(CameraUpdate.scrollBy(android.graphics.PointF(0f, needed)))
+        if (popupHeight > 0 &&
+            needed > 0
+        ) {
+            camera.go(CameraUpdate.scrollBy(android.graphics.PointF(0f, needed)), reduced)
+        }
     }
     val widthPx = with(density) { POPUP_WIDTH.toPx() }
     val x =
@@ -151,7 +163,8 @@ private fun PinPopupAnchor(
         Modifier
             .offset { IntOffset(x.roundToInt(), (pinTop - popupHeight).roundToInt()) }
             .width(POPUP_WIDTH)
-            .onSizeChanged { popupHeight = it.height },
+            .onSizeChanged { popupHeight = it.height }
+            .popFromPin(pin.location, pivotX = ((point.x - x) / widthPx).coerceIn(0f, 1f)),
     ) {
         if (pin.isStacked) {
             GroupPopup(pin, onOpenPlace)
@@ -161,19 +174,46 @@ private fun PinPopupAnchor(
     }
 }
 
+/** 말풍선이 핀 끝에서 커지며 튀어나온다(화면설계서 '움직임': 500ms). 애니메이션 줄이기면 바로 나타난다. */
+@Composable
+private fun Modifier.popFromPin(
+    key: GeoPoint,
+    pivotX: Float,
+): Modifier {
+    val motion = NyamTheme.motion
+    val pop = remember(key) { Animatable(if (motion.reduced) 1f else 0f) }
+    LaunchedEffect(key) { pop.animateTo(1f, tween(motion.ms(motion.pinDrop), easing = motion.spring)) }
+    return graphicsLayer {
+        transformOrigin = TransformOrigin(pivotX, 1f)
+        scaleX = .6f + .4f * pop.value
+        scaleY = .6f + .4f * pop.value
+        alpha = pop.value.coerceIn(0f, 1f)
+    }
+}
+
 /** 고른 지역(과 종류)의 핀이 모두 보이게 지도를 옮긴다. */
 @OptIn(ExperimentalNaverMapApi::class)
 private suspend fun fitTo(
     camera: CameraPositionState,
     pins: List<MapPin>,
+    reduced: Boolean,
 ) {
     if (pins.isEmpty()) return
     if (pins.size == 1) {
-        camera.animate(CameraUpdate.scrollAndZoomTo(pins.first().location.latLng(), 15.0))
+        camera.go(CameraUpdate.scrollAndZoomTo(pins.first().location.latLng(), 15.0), reduced)
         return
     }
     val bounds = LatLngBounds.from(pins.map { it.location.latLng() })
-    camera.animate(CameraUpdate.fitBounds(bounds, 160))
+    camera.go(CameraUpdate.fitBounds(bounds, 160), reduced)
+}
+
+/** '애니메이션 줄이기'를 켰으면 지도를 미끄러지지 않고 바로 옮긴다. */
+@OptIn(ExperimentalNaverMapApi::class)
+private suspend fun CameraPositionState.go(
+    update: CameraUpdate,
+    reduced: Boolean,
+) {
+    if (reduced) move(update) else animate(update)
 }
 
 internal fun GeoPoint.latLng() = LatLng(lat, lng)

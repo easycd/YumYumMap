@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.R
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
+import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.domain.model.RegionFilter
 
 /**
@@ -30,7 +31,7 @@ fun RegionChips(
     val all = listOf<RegionFilter>(RegionFilter.All) + chips
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
         contentPadding = contentPadding,
         verticalAlignment = Alignment.CenterVertically,
     ) {

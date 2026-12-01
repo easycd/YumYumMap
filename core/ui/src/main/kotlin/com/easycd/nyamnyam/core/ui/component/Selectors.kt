@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
+import com.easycd.nyamnyam.core.ui.icon.NyamIcons
 import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 
@@ -66,7 +70,11 @@ fun NyamChip(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text, style = NyamTheme.type.label, color = fg, maxLines = 1)
+            // 고른 칩은 색과 체크 표시를 함께 쓴다(색만으로 구분하지 않는다).
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (selected) SelectedMark(fg)
+                Text(text, style = NyamTheme.type.label, color = fg, maxLines = 1)
+            }
         }
     }
 }
@@ -134,13 +142,21 @@ private fun RowScope.SegmentCell(
             .selectable(on, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text,
-            style = NyamTheme.type.label.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold),
-            color = if (on) c.ink else c.ink2,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (on) SelectedMark(c.ink)
+            Text(
+                text,
+                style = NyamTheme.type.label.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold),
+                color = if (on) c.ink else c.ink2,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
+}
+
+/** 고른 항목 앞의 작은 체크. 화면 읽기 프로그램은 '선택됨' 상태로 이미 읽으므로 설명은 달지 않는다. */
+@Composable
+private fun SelectedMark(tint: Color) {
+    Icon(NyamIcons.Check, contentDescription = null, tint = tint, modifier = Modifier.padding(end = 3.dp).size(14.dp))
 }

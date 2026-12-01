@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
+import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.feature.share.R
 import com.easycd.nyamnyam.feature.share.ShareEvent
@@ -100,9 +101,8 @@ private fun CrumbItem(
         color = if (current) NyamTheme.colors.accent else NyamTheme.colors.ink2,
         modifier =
             Modifier
-                .heightIn(
-                    min = 40.dp,
-                ).clip(RoundedCornerShape(8.dp))
+                .heightIn(min = Dimens.touch)
+                .clip(RoundedCornerShape(8.dp))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(8.dp),
     )

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.R
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
+import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.core.ui.util.formatAverage
 import com.easycd.nyamnyam.domain.model.Rating
@@ -45,7 +46,7 @@ fun StarRatingInput(
             val starLabel = stringResource(R.string.rating_star_cd, label, n)
             Box(
                 Modifier
-                    .size(width = 40.dp, height = 48.dp)
+                    .size(Dimens.touch)
                     .selectable(n == value, role = Role.RadioButton) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onChange(if (value == n) 0 else n)

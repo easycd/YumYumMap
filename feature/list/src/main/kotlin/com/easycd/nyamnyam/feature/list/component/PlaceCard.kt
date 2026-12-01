@@ -68,14 +68,14 @@ fun PlaceCard(
     val enter = remember { Animatable(if (motion.reduced) 1f else 0f) }
     LaunchedEffect(Unit) {
         delay((order.coerceAtMost(MAX_STAGGER) * motion.cardStagger + 60).toLong())
-        enter.animateTo(1f, tween(motion.ms(550), easing = motion.spring))
+        enter.animateTo(1f, tween(motion.ms(500), easing = motion.spring))
     }
     val glow = remember { Animatable(0f) }
     LaunchedEffect(highlighted) {
         if (!highlighted) return@LaunchedEffect
         delay(motion.ms(500).toLong())
         glow.snapTo(1f)
-        glow.animateTo(0f, tween(motion.ms(1500).coerceAtLeast(1)))
+        glow.animateTo(0f, tween(motion.ms(500).coerceAtLeast(1)))
         onHighlightShown()
     }
     val description = cardDescription(place)

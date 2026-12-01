@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import com.easycd.nyamnyam.feature.onboarding.SplashNext
 import com.easycd.nyamnyam.feature.onboarding.SplashRoute
 import com.easycd.nyamnyam.feature.settings.PrivacyRoute
 import com.easycd.nyamnyam.feature.settings.SettingsRoute
+import com.easycd.nyamnyam.home.HomeLayout
 import com.easycd.nyamnyam.home.HomeScreen
 import com.easycd.nyamnyam.home.LocalHomeHighlight
 import com.easycd.nyamnyam.home.homeHighlight
@@ -107,6 +109,7 @@ private fun NavGraphBuilder.placeDestinations(
     ) { entry ->
         val (picked, pickedUsed) = entry.pickedLocation()
         EditRoute(
+            tabletop = HomeLayout.of(currentWindowAdaptiveInfo()) == HomeLayout.Tabletop,
             pickedLocation = picked,
             onPickedLocationUsed = pickedUsed,
             onClose = { navController.popBackStack() },

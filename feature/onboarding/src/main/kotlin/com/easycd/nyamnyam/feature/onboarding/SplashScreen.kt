@@ -45,7 +45,7 @@ fun SplashScreen() {
     val icon = remember { Animatable(if (motion.reduced) 1f else .55f) }
     val name = remember { Animatable(if (motion.reduced) 1f else 0f) }
     LaunchedEffect(Unit) {
-        icon.animateTo(1f, tween(motion.ms(700), easing = motion.spring))
+        icon.animateTo(1f, tween(motion.ms(500), easing = motion.spring))
     }
     LaunchedEffect(Unit) {
         delay(motion.ms(350).toLong())

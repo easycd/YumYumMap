@@ -163,10 +163,12 @@ private fun SettingsRow(
 private fun ProgressLine(modifier: Modifier) {
     val fill = remember { Animatable(0f) }
     val motion = NyamTheme.motion
-    LaunchedEffect(Unit) {
+    LaunchedEffect(motion.reduced) {
+        // '애니메이션 줄이기'를 켰으면 움직이지 않는 막대로 보여 준다.
+        if (motion.reduced) return@LaunchedEffect fill.snapTo(1f)
         while (true) {
             fill.snapTo(0f)
-            fill.animateTo(1f, tween(motion.ms(1400).coerceAtLeast(400), easing = motion.ease))
+            fill.animateTo(1f, tween(motion.ms(1400), easing = motion.ease))
         }
     }
     Box(modifier.fillMaxWidth(fill.value).height(3.dp).background(NyamTheme.colors.accent))

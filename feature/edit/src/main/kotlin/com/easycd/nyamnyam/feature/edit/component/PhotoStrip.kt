@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.easycd.nyamnyam.core.ui.component.PlacePhoto
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
+import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.Photo
@@ -156,17 +157,16 @@ private fun RemoveBadge(
     modifier: Modifier,
 ) {
     val c = NyamTheme.colors
+    // 그림은 20dp지만 누르는 영역은 48dp. 그림은 사진 오른쪽 위 모서리에 붙여 둔다.
     Box(
         modifier
-            .padding(0.dp)
-            .size(28.dp)
-            .clip(CircleShape)
+            .size(Dimens.touch)
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.edit_photo_delete_cd),
                 onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
+            ).padding(4.dp),
+        contentAlignment = Alignment.TopEnd,
     ) {
         Box(
             Modifier
