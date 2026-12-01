@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- S01 목록 -->
     <string name="list_title">맛집</string>
+    <string name="list_count_cd">%1$d곳</string>
+    <string name="list_share_cd">리스트 보내기</string>
+    <string name="list_settings_cd">설정</string>
+    <string name="list_search_cd">찾기</string>
+    <string name="list_region_all">전체</string>
+    <string name="list_sort_newest">최신순</string>
+    <string name="list_sort_top_rated">평균 높은 순</string>
+    <string name="list_sort_cd">정렬 바꾸기. 지금 %1$s</string>
+    <string name="list_empty_title">아직 저장한 맛집이 없어요</string>
+    <string name="list_empty_body">다녀온 곳을 하나 남겨 보세요.</string>
+    <string name="list_empty_add">첫 맛집 추가</string>
+    <string name="list_no_result_title">조건에 맞는 맛집이 없어요</string>
+    <string name="list_clear_filter">필터 지우기</string>
+    <string name="list_card_cd">%1$s, %2$s, %3$s, %4$s, 평균 %5$s점</string>
+    <string name="list_photo_cd">%1$s 대표 사진</string>
 </resources>

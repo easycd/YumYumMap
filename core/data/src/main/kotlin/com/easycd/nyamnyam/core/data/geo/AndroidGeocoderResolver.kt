@@ -43,7 +43,7 @@ class AndroidGeocoderResolver
                         is Outcome.Fail -> found
                         is Outcome.Ok -> {
                             val line = addressLine(found.value)
-                            Outcome.Ok(ResolvedAddress(line, RegionParser.parse(line), point))
+                            Outcome.Ok(ResolvedAddress(line, withDong(RegionParser.parse(line), found.value), point))
                         }
                     }
                 }
@@ -105,11 +105,25 @@ class AndroidGeocoderResolver
                 withContext(Dispatchers.IO) { geocoder.getFromLocationName(name, 1) }
             }
 
+        /** 도로명 주소라 동이 비면 Geocoder가 따로 알려 주는 동 이름으로 채운다. */
+        private fun withDong(
+            region: Region,
+            address: Address,
+        ): Region {
+            if (region.dong.isNotBlank()) return region
+            val dong =
+                listOfNotNull(address.subLocality, address.thoroughfare).firstOrNull { name ->
+                    dongEndings.any(name::endsWith)
+                }
+            return if (dong == null) region else region.copy(dong = dong)
+        }
+
         private fun addressLine(address: Address): String =
             RegionParser.normalizeAddress(address.getAddressLine(0).orEmpty())
 
         private companion object {
             const val TIMEOUT_MS = 8_000L
+            val dongEndings = listOf("동", "읍", "면", "가")
         }
     }
 

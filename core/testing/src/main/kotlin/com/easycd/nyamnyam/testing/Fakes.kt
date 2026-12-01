@@ -20,6 +20,7 @@ import com.easycd.nyamnyam.domain.model.ShareContent
 import com.easycd.nyamnyam.domain.model.ThemeMode
 import com.easycd.nyamnyam.domain.port.AddressResolver
 import com.easycd.nyamnyam.domain.port.BackupStore
+import com.easycd.nyamnyam.domain.port.ExternalLinks
 import com.easycd.nyamnyam.domain.port.LocationProvider
 import com.easycd.nyamnyam.domain.port.PermissionGate
 import com.easycd.nyamnyam.domain.port.PhotoStore
@@ -184,4 +185,17 @@ class FakeTextFormatter(
 ) : ShareFormatter {
     override suspend fun format(places: List<Place>) =
         Outcome.Ok(ShareContent.Text(places.joinToString("\n") { it.name }))
+}
+
+class FakeExternalLinks : ExternalLinks {
+    val searched = mutableListOf<Place>()
+    var settingsOpened = 0
+
+    override fun openNaverSearch(place: Place) {
+        searched += place
+    }
+
+    override fun openAppSettings() {
+        settingsOpened++
+    }
 }

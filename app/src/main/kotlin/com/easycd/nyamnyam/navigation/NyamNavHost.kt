@@ -23,6 +23,7 @@ import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.feature.detail.DetailRoute
 import com.easycd.nyamnyam.feature.edit.EditRoute
+import com.easycd.nyamnyam.feature.list.ListViewModel
 import com.easycd.nyamnyam.feature.onboarding.PermissionGuideRoute
 import com.easycd.nyamnyam.feature.onboarding.SplashNext
 import com.easycd.nyamnyam.feature.onboarding.SplashRoute
@@ -130,16 +131,11 @@ private fun afterSave(
 ) {
     val isNew = entry.toRoute<Route.Edit>().placeId == 0L
     if (isNew) {
-        navController.getBackStackEntry<Route.Home>().savedStateHandle[HomeKeys.HIGHLIGHT] = id.value
+        navController.getBackStackEntry<Route.Home>().savedStateHandle[ListViewModel.HIGHLIGHT_KEY] = id.value
         navController.popBackStack<Route.Home>(inclusive = false)
     } else {
         navController.popBackStack()
     }
-}
-
-object HomeKeys {
-    /** 저장한 뒤 목록에서 한 번 반짝일 맛집 id. 목록 ViewModel이 같은 이름으로 읽는다. */
-    const val HIGHLIGHT = "highlight"
 }
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.push(motion: Motion): EnterTransition =

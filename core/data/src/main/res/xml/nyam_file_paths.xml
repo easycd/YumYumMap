@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 다른 앱(카메라, 카카오톡)에 잠깐 넘겨주는 파일의 자리. 사진 원본 폴더(files/photos)는 열어 주지 않는다. -->
+<paths>
+    <cache-path
+        name="camera"
+        path="camera/" />
+    <cache-path
+        name="share"
+        path="share/" />
+</paths>

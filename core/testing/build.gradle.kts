@@ -7,4 +7,6 @@ dependencies {
     api(project(":core:domain"))
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.coroutines.test)
+    api(platform(libs.junit.bom))
+    api(libs.junit.jupiter)
 }

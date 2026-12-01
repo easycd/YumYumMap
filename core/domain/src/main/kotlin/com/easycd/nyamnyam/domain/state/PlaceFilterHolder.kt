@@ -2,6 +2,7 @@ package com.easycd.nyamnyam.domain.state
 
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.PlaceFilter
+import com.easycd.nyamnyam.domain.model.PlaceSort
 import com.easycd.nyamnyam.domain.model.RegionFilter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,8 @@ class PlaceFilterHolder
         fun setCategory(category: Category?) = state.update { it.copy(category = category) }
 
         fun toggleSort() = state.update { it.copy(sort = it.sort.next()) }
+
+        fun setSort(sort: PlaceSort) = state.update { it.copy(sort = sort) }
 
         /** 지역과 종류 조건을 지운다. 정렬은 그대로 둔다. */
         fun clear() = state.update { it.copy(region = RegionFilter.All, category = null) }

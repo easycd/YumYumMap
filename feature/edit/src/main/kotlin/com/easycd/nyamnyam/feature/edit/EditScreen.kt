@@ -1,23 +1,116 @@
 package com.easycd.nyamnyam.feature.edit
 
-import androidx.compose.foundation.layout.Box
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import com.easycd.nyamnyam.core.ui.theme.NyamTheme
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.easycd.nyamnyam.core.ui.component.CenterTopBar
+import com.easycd.nyamnyam.core.ui.component.GlassIconButton
+import com.easycd.nyamnyam.core.ui.component.LocalToastState
+import com.easycd.nyamnyam.core.ui.component.PillButton
+import com.easycd.nyamnyam.core.ui.icon.NyamIcons
+import com.easycd.nyamnyam.core.ui.notice.NoticeDialog
+import com.easycd.nyamnyam.core.ui.permission.rememberPermissionRequester
+import com.easycd.nyamnyam.core.ui.theme.Dimens
+import com.easycd.nyamnyam.domain.model.AppPermission
+import com.easycd.nyamnyam.domain.model.PlaceId
+import com.easycd.nyamnyam.feature.edit.component.EditForm
+import com.easycd.nyamnyam.feature.edit.component.PhotoSource
+import com.easycd.nyamnyam.feature.edit.component.rememberPhotoPickers
 
-/** 1단계 자리 표시. 3단계 이후에 실제 화면으로 바꾼다. */
+/** S02 추가·수정. 새로 추가할 때는 열리자마자 현재 위치 주소를 채운다. */
 @Composable
-@Suppress("UNUSED_PARAMETER")
 fun EditRoute(
     onClose: () -> Unit,
-    onSaved: (com.easycd.nyamnyam.domain.model.PlaceId) -> Unit,
+    onSaved: (PlaceId) -> Unit,
     onPickLocation: () -> Unit,
+    viewModel: EditViewModel = hiltViewModel(),
 ) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.edit_title_add), style = NyamTheme.type.screenTitle, color = NyamTheme.colors.ink)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val requester = rememberPermissionRequester()
+    val toast = LocalToastState.current
+    val haptic = LocalHapticFeedback.current
+    val savedMessage = stringResource(R.string.toast_saved)
+    val pickers = rememberPhotoPickers(state.draft.photos.size) { viewModel.onEvent(EditEvent.PhotosPicked(it)) }
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                EditEffect.RequestLocationPermission ->
+                    requester.request(
+                        AppPermission.LOCATION,
+                    ) { viewModel.onEvent(EditEvent.LocationPermissionResult(it)) }
+                EditEffect.OpenPickLocation -> onPickLocation()
+                EditEffect.Close -> onClose()
+                is EditEffect.Saved -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    toast.show(savedMessage)
+                    onSaved(effect.id)
+                }
+            }
+        }
+    }
+    BackHandler { viewModel.onEvent(EditEvent.CloseRequested) }
+    val addPhoto: (PhotoSource) -> Unit = { source ->
+        val permission = if (source == PhotoSource.Album) AppPermission.PHOTOS else AppPermission.CAMERA
+        requester.request(permission) { granted ->
+            if (!granted) {
+                viewModel.onEvent(EditEvent.PermissionDenied(permission))
+            } else if (source == PhotoSource.Album) {
+                pickers.openAlbum()
+            } else {
+                pickers.openCamera()
+            }
+        }
+    }
+    EditScreen(state, viewModel::onEvent, addPhoto)
+    state.notice?.let { notice -> NoticeDialog(notice) { viewModel.onEvent(EditEvent.NoticeAnswered(it)) } }
+}
+
+@Composable
+fun EditScreen(
+    state: EditUiState,
+    onEvent: (EditEvent) -> Unit,
+    onAddPhoto: (PhotoSource) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(horizontal = Dimens.screenPadding, vertical = 8.dp),
+    ) {
+        CenterTopBar(stringResource(if (state.isNew) R.string.edit_title_add else R.string.edit_title_edit)) {
+            GlassIconButton(
+                NyamIcons.Close,
+                stringResource(R.string.edit_close_cd),
+                { onEvent(EditEvent.CloseRequested) },
+            )
+        }
+        if (!state.loaded) return@Column
+        EditForm(state, onEvent, onAddPhoto)
+        PillButton(
+            text = stringResource(R.string.edit_save),
+            onClick = { onEvent(EditEvent.SaveClicked) },
+            enabled = !state.saving,
+            modifier = Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 24.dp),
+        )
     }
 }

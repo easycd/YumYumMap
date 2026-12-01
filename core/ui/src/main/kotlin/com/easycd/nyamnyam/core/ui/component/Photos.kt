@@ -35,9 +35,10 @@ fun PlacePhoto(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     contentScale: ContentScale = ContentScale.Crop,
+    placeholder: Boolean = true,
 ) {
     Box(modifier) {
-        PlatePlaceholder(category, Modifier.fillMaxSize())
+        if (placeholder || photo == null) PlatePlaceholder(category, Modifier.fillMaxSize())
         if (photo != null) {
             AsyncImage(
                 model = LocalPhotoResolver.current.resolve(photo),

@@ -84,6 +84,8 @@ class AndroidFeaturePlugin : Plugin<Project> {
                 add("implementation", libs.lib("androidx-lifecycle-viewmodel-compose"))
                 add("implementation", libs.lib("androidx-hilt-lifecycle-viewmodel-compose"))
                 add("implementation", libs.lib("kotlinx-coroutines-android"))
+                add("implementation", libs.lib("androidx-core-ktx"))
+                add("implementation", libs.lib("androidx-activity-compose"))
                 add("testImplementation", project(":core:testing"))
             }
         }
