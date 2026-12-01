@@ -35,15 +35,24 @@ import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import kotlinx.coroutines.delay
 
-/** 위에서 내려왔다 3초 뒤 사라지는 알림. 예: 저장했어요 */
+/** 알림의 모양. 완료는 초록 체크, 문제는 빨간 느낌표. */
+enum class ToastKind { Done, Problem }
+
+/** 위에서 내려왔다 3초 뒤 사라지는 알림. 예: 저장했어요, 문제가 생겼어요 */
 @Stable
 class ToastState {
     var message by mutableStateOf<String?>(null)
         private set
+    var kind by mutableStateOf(ToastKind.Done)
+        private set
     private var serial by mutableStateOf(0)
 
-    fun show(text: String) {
+    fun show(
+        text: String,
+        kind: ToastKind = ToastKind.Done,
+    ) {
         message = text
+        this.kind = kind
         serial++
     }
 
@@ -84,10 +93,11 @@ fun ToastHost(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    val problem = state.kind == ToastKind.Problem
                     Icon(
-                        NyamIcons.Check,
+                        if (problem) NyamIcons.Alert else NyamIcons.Check,
                         contentDescription = null,
-                        tint = NyamTheme.colors.good,
+                        tint = if (problem) NyamTheme.colors.bad else NyamTheme.colors.good,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(shown.orEmpty(), style = NyamTheme.type.label, color = NyamTheme.colors.ink)

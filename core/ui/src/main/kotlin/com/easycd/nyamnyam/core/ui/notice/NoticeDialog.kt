@@ -23,8 +23,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.easycd.nyamnyam.core.ui.R
+import com.easycd.nyamnyam.core.ui.component.LocalToastState
 import com.easycd.nyamnyam.core.ui.component.PillButton
 import com.easycd.nyamnyam.core.ui.component.PillStyle
+import com.easycd.nyamnyam.core.ui.component.ToastKind
 import com.easycd.nyamnyam.core.ui.glass.GlassLevel
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.theme.Dimens
@@ -33,12 +36,14 @@ import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 /**
  * 안내 창 하나를 그린다. 모든 화면이 이것 하나를 쓰므로 창 모양이 같다.
  * 버튼이 둘이면 나란히, 하나나 셋이면 세로로 놓는다.
+ * 예상하지 못한 오류([Notice.Error])는 창 대신 위에서 잠깐 뜨는 알림으로 알린다(기술서 9장).
  */
 @Composable
 fun NoticeDialog(
     notice: Notice,
     onAction: (NoticeAction) -> Unit,
 ) {
+    if (notice == Notice.Error) return ProblemToast(onAction)
     val motion = NyamTheme.motion
     val pop = remember(notice) { Animatable(if (motion.reduced) 1f else .7f) }
     LaunchedEffect(notice) { pop.animateTo(1f, tween(motion.ms(400), easing = motion.spring)) }
@@ -106,5 +111,15 @@ private fun NoticeButtons(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             buttons.forEach { One(it, Modifier.fillMaxWidth()) }
         }
+    }
+}
+
+@Composable
+private fun ProblemToast(onAction: (NoticeAction) -> Unit) {
+    val toast = LocalToastState.current
+    val text = stringResource(R.string.error_unknown)
+    LaunchedEffect(Unit) {
+        toast.show(text, ToastKind.Problem)
+        onAction(NoticeAction.Dismiss)
     }
 }

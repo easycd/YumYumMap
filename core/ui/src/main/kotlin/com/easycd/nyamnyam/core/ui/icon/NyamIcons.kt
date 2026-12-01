@@ -27,6 +27,7 @@ object NyamIcons {
     val Edit = stroke("edit", "M4 20h4L19 9l-4-4L4 16v4z")
     val Trash = stroke("trash", "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13")
     val Check = stroke("check", "M5 12l5 5 9-10")
+    val Alert = stroke("alert", circle(12f, 12f, 9f), "M12 7v6M12 16.5v.5")
     val Down = stroke("down", "M12 4v11M7 11l5 5 5-5M5 20h14")
     val Up = stroke("up", "M12 16V5M7 9l5-5 5 5M5 20h14")
     val Swap = stroke("swap", "M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3")

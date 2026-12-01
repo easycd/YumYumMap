@@ -54,23 +54,60 @@ val DefaultType =
     NyamType(
         screenTitle =
             TextStyle(
+                fontFamily = NotoSansKr,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = tight,
                 lineHeight = 34.sp,
             ),
-        barTitle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = tight),
-        sheetTitle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.02).em),
-        placeName = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold),
-        body = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
-        bodyBold = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp),
-        button = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
-        label = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-        caption = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, lineHeight = 19.sp),
-        fieldLabel = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-        tiny = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.ExtraBold),
-        bigNumber = TextStyle(fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = tight),
-        display = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = (-0.01).em),
+        barTitle =
+            TextStyle(
+                fontFamily = NotoSansKr,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = tight,
+            ),
+        sheetTitle =
+            TextStyle(
+                fontFamily = NotoSansKr,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.02).em,
+            ),
+        placeName = TextStyle(fontFamily = NotoSansKr, fontSize = 17.sp, fontWeight = FontWeight.Bold),
+        body = TextStyle(fontFamily = NotoSansKr, fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
+        bodyBold =
+            TextStyle(
+                fontFamily = NotoSansKr,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 24.sp,
+            ),
+        button = TextStyle(fontFamily = NotoSansKr, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+        label = TextStyle(fontFamily = NotoSansKr, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+        caption =
+            TextStyle(
+                fontFamily = NotoSansKr,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                lineHeight = 19.sp,
+            ),
+        fieldLabel = TextStyle(fontFamily = NotoSansKr, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+        tiny = TextStyle(fontFamily = NotoSansKr, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold),
+        bigNumber =
+            TextStyle(
+                fontFamily = NotoSansKr,
+                fontSize = 44.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = tight,
+            ),
+        display =
+            TextStyle(
+                fontFamily = NotoSansKr,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.01).em,
+            ),
     )
 
 val LocalNyamType = staticCompositionLocalOf { DefaultType }
