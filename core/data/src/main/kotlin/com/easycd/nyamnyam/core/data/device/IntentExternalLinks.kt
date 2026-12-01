@@ -39,6 +39,13 @@ class IntentExternalLinks
             )
         }
 
+        override fun openStorePage() {
+            val id = context.packageName
+            if (!start(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id")))) {
+                start(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id")))
+            }
+        }
+
         private fun start(intent: Intent): Boolean =
             try {
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

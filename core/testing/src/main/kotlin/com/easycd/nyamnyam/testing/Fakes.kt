@@ -201,6 +201,12 @@ class FakeExternalLinks : ExternalLinks {
     override fun openAppSettings() {
         settingsOpened++
     }
+
+    var storeOpened = 0
+
+    override fun openStorePage() {
+        storeOpened++
+    }
 }
 
 class FakeConnectivity(

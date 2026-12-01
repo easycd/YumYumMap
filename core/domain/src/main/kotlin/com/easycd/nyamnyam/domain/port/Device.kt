@@ -17,6 +17,9 @@ interface ExternalLinks {
 
     /** 기기의 앱 권한 설정 화면을 연다. */
     fun openAppSettings()
+
+    /** 스토어의 냠냠지도 화면을 연다. 더 새 버전의 백업을 불러오려 할 때 업데이트로 보낸다. */
+    fun openStorePage()
 }
 
 interface TimeProvider {
