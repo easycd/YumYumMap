@@ -14,11 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.easycd.nyamnyam.core.ui.glass.AppBackground
 import com.easycd.nyamnyam.core.ui.glass.LocalGlassBlur
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
@@ -50,18 +50,16 @@ fun HomeScreen(
     BackHandler(enabled = overlay != null) { overlay = null }
     val layout = HomeLayout.of(currentWindowAdaptiveInfo())
     val wide = layout == HomeLayout.Wide
-    var openInPane by remember { mutableStateOf<(PlaceId) -> Unit>({}) }
+    val pane = rememberHomePane(onHighlight, onSearch = { overlay = HomeOverlay.Search })
     Box(Modifier.fillMaxSize()) {
         when (layout) {
-            HomeLayout.Wide ->
-                WideHome(onSettings, onHighlight, onOverlay = { overlay = it }, onPaneReady = {
-                    openInPane =
-                        it
-                })
+            HomeLayout.Wide -> WideHome(pane, onSettings, onOverlay = { overlay = it })
             HomeLayout.Tabletop -> TabletopHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
             HomeLayout.Phone -> PhoneHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
         }
-        HomeOverlays(overlay, onOverlay = { overlay = it }, onOpenPlace = if (wide) openInPane else onOpenPlace)
+        // 펼친 채 오른쪽 칸에서 상세나 추가를 보다가 접으면, 그 화면을 그대로 화면 전체에 이어서 보여 준다.
+        if (!wide && pane.showsPage) AppBackground { pane.content() }
+        HomeOverlays(overlay, onOverlay = { overlay = it }, onOpenPlace = if (wide) pane::openPlace else onOpenPlace)
     }
 }
 

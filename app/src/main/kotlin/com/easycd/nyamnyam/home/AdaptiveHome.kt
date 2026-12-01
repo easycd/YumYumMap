@@ -11,11 +11,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -41,48 +49,80 @@ import com.easycd.nyamnyam.navigation.pickedLocation
  */
 @Composable
 fun WideHome(
+    pane: HomePane,
     onSettings: () -> Unit,
-    onHighlight: (PlaceId) -> Unit,
     onOverlay: (HomeOverlay?) -> Unit,
-    onPaneReady: ((PlaceId) -> Unit) -> Unit,
 ) {
-    val pane = rememberNavController()
-    val entry by pane.currentBackStackEntryAsState()
-    val shownPlace =
-        entry
-            ?.takeIf {
-                it.destination.route?.contains(
-                    "Detail",
-                ) == true
-            }?.toRoute<Route.Detail>()
-            ?.placeId
-    val openPlace: (PlaceId) -> Unit = { id ->
-        pane.navigate(Route.Detail(id.value)) { popUpTo<Route.PaneMap>() }
-    }
-    LaunchedEffect(pane) { onPaneReady(openPlace) }
+    val entry by pane.nav.currentBackStackEntryAsState()
+    val shownPlace = entry?.takeIf { it.destination.hasRoute<Route.Detail>() }?.toRoute<Route.Detail>()?.placeId
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxHeight()) {
             ListRoute(
                 highlight = LocalHomeHighlight.current.id,
                 onHighlightUsed = LocalHomeHighlight.current.used,
-                onOpenPlace = openPlace,
+                onOpenPlace = pane::openPlace,
                 onShare = { onOverlay(HomeOverlay.Share) },
                 onSettings = onSettings,
                 onSearch = { onOverlay(HomeOverlay.Search) },
-                onAdd = { pane.navigate(Route.Edit()) },
+                onAdd = pane::add,
                 selectedPlace = shownPlace?.let(::PlaceId),
             )
             HomeBottomBar(
                 tab = HomeTab.List,
                 onTab = {},
-                onAdd = { pane.navigate(Route.Edit()) },
+                onAdd = pane::add,
                 showTabs = false,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(NyamTheme.colors.line2))
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            PaneNavHost(pane, openPlace, onHighlight, onSearch = { onOverlay(HomeOverlay.Search) })
+        Box(Modifier.weight(1f).fillMaxHeight()) { pane.content() }
+    }
+}
+
+/**
+ * 펼친 폴드의 오른쪽 칸(지도, 상세, 추가·수정, 위치 정하기).
+ * 접었다 펴도 보던 화면과 적던 내용이 남도록 홈 화면이 들고 있고, 그리는 자리만 옮긴다
+ * (펼침: 오른쪽 칸, 접힘: 지도가 아닌 화면을 보고 있으면 화면 전체).
+ */
+class HomePane internal constructor(
+    val nav: NavHostController,
+    private val page: MutableState<Boolean>,
+) {
+    internal var content: @Composable () -> Unit = {}
+
+    /**
+     * 오른쪽 칸이 지도가 아닌 화면(상세, 추가 등)을 보이는 중인가.
+     * 화면 이동 기록에서 바로 읽지 않고 따로 저장해 둔다. 접고 펴면 액티비티가 다시 만들어지는데,
+     * 그때 화면 이동 기록은 이 칸을 다시 그려야 되살아나기 때문이다.
+     */
+    val showsPage: Boolean get() = page.value
+
+    fun openPlace(id: PlaceId) = nav.navigate(Route.Detail(id.value)) { popUpTo<Route.PaneMap>() }
+
+    fun add() = nav.navigate(Route.Edit())
+}
+
+@Composable
+fun rememberHomePane(
+    onHighlight: (PlaceId) -> Unit,
+    onSearch: () -> Unit,
+): HomePane {
+    val nav = rememberNavController()
+    val page = rememberSaveable { mutableStateOf(false) }
+    val highlight by rememberUpdatedState(onHighlight)
+    val search by rememberUpdatedState(onSearch)
+    DisposableEffect(nav) {
+        val listener =
+            NavController.OnDestinationChangedListener { _, destination, _ ->
+                page.value = !destination.hasRoute<Route.PaneMap>()
+            }
+        nav.addOnDestinationChangedListener(listener)
+        onDispose { nav.removeOnDestinationChangedListener(listener) }
+    }
+    return remember(nav) {
+        HomePane(nav, page).also { pane ->
+            pane.content = movableContentOf { PaneNavHost(nav, pane::openPlace, { highlight(it) }, { search() }) }
         }
     }
 }
