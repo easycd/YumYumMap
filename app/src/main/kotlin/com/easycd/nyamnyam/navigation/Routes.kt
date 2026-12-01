@@ -23,9 +23,12 @@ object Route {
         val placeId: Long = 0,
     )
 
-    /** S09 */
+    /** S09. category는 핀 모양, at은 처음 자리("위도,경도", 모르면 빈 글자) */
     @Serializable
-    data object PickLocation
+    data class PickLocation(
+        val category: String,
+        val at: String = "",
+    )
 
     /** S03 */
     @Serializable

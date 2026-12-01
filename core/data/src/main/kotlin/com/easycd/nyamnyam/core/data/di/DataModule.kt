@@ -9,11 +9,13 @@ import com.easycd.nyamnyam.core.data.device.AndroidPermissionGate
 import com.easycd.nyamnyam.core.data.device.IntentExternalLinks
 import com.easycd.nyamnyam.core.data.device.SystemTime
 import com.easycd.nyamnyam.core.data.geo.AndroidGeocoderResolver
+import com.easycd.nyamnyam.core.data.geo.NetworkStatus
 import com.easycd.nyamnyam.core.data.location.FusedLocationProvider
 import com.easycd.nyamnyam.core.data.photo.FilePhotoStore
 import com.easycd.nyamnyam.core.data.repository.RoomPlaceRepository
 import com.easycd.nyamnyam.core.data.settings.DataStoreSettings
 import com.easycd.nyamnyam.domain.port.AddressResolver
+import com.easycd.nyamnyam.domain.port.Connectivity
 import com.easycd.nyamnyam.domain.port.ExternalLinks
 import com.easycd.nyamnyam.domain.port.LocationProvider
 import com.easycd.nyamnyam.domain.port.PermissionGate
@@ -61,6 +63,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun time(impl: SystemTime): TimeProvider
+
+    @Binds
+    abstract fun connectivity(impl: NetworkStatus): Connectivity
 
     /** 보내는 곳과 모양은 구현을 더해 등록한다(ShareModule). 아무것도 없어도 빈 묶음으로 주입된다. */
     @Multibinds

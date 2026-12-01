@@ -5,6 +5,7 @@ import com.easycd.nyamnyam.core.ui.notice.Notice
 import com.easycd.nyamnyam.core.ui.notice.NoticeAction
 import com.easycd.nyamnyam.domain.model.AppPermission
 import com.easycd.nyamnyam.domain.model.Category
+import com.easycd.nyamnyam.domain.model.GeoPoint
 import com.easycd.nyamnyam.domain.model.Parking
 import com.easycd.nyamnyam.domain.model.PlaceDraft
 import com.easycd.nyamnyam.domain.model.PlaceId
@@ -98,7 +99,11 @@ sealed interface EditEffect {
     /** 위치 권한을 확인하고 없으면 권한 창을 띄워 달라. 결과는 [EditEvent.LocationPermissionResult]로. */
     data object RequestLocationPermission : EditEffect
 
-    data object OpenPickLocation : EditEffect
+    /** 위치 정하기(S09)를 연다. 핀 모양은 고른 종류를, 처음 자리는 지금 아는 좌표를 쓴다. */
+    data class OpenPickLocation(
+        val category: Category,
+        val location: GeoPoint?,
+    ) : EditEffect
 
     data object Close : EditEffect
 

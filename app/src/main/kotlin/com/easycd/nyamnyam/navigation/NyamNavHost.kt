@@ -23,6 +23,7 @@ import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.feature.detail.DetailRoute
 import com.easycd.nyamnyam.feature.edit.EditRoute
+import com.easycd.nyamnyam.feature.edit.PickLocationViewModel
 import com.easycd.nyamnyam.feature.list.ListViewModel
 import com.easycd.nyamnyam.feature.onboarding.PermissionGuideRoute
 import com.easycd.nyamnyam.feature.onboarding.SplashNext
@@ -98,7 +99,9 @@ private fun NavGraphBuilder.placeDestinations(
         EditRoute(
             onClose = { navController.popBackStack() },
             onSaved = { id -> afterSave(navController, entry, id) },
-            onPickLocation = { navController.navigate(Route.PickLocation) },
+            onPickLocation = { category, at ->
+                navController.navigate(Route.PickLocation(category.key, PickLocationViewModel.encodePoint(at)))
+            },
         )
     }
     composable<Route.Detail> {

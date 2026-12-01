@@ -10,12 +10,14 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.easycd.nyamnyam.core.ui.glass.LocalGlassBlur
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.feature.list.ListRoute
@@ -40,10 +42,26 @@ fun HomeScreen(
 ) {
     var tab by rememberSaveable { mutableStateOf(HomeTab.List) }
     var overlay by rememberSaveable { mutableStateOf<HomeOverlay?>(null) }
-    val motion = NyamTheme.motion
     BackHandler(enabled = overlay != null) { overlay = null }
     BackHandler(enabled = overlay == null && tab == HomeTab.Map) { tab = HomeTab.List }
 
+    // 지도는 화면 그림을 흐림 효과가 읽을 수 없어서, 지도 위 유리는 흐림 없이 진한 유리색으로 그린다.
+    CompositionLocalProvider(LocalGlassBlur provides (tab == HomeTab.List)) {
+        HomeContent(tab, onTab = { tab = it }, overlay, onOverlay = { overlay = it }, onOpenPlace, onAdd, onSettings)
+    }
+}
+
+@Composable
+private fun HomeContent(
+    tab: HomeTab,
+    onTab: (HomeTab) -> Unit,
+    overlay: HomeOverlay?,
+    onOverlay: (HomeOverlay?) -> Unit,
+    onOpenPlace: (PlaceId) -> Unit,
+    onAdd: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    val motion = NyamTheme.motion
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = tab,
@@ -57,27 +75,27 @@ fun HomeScreen(
                 HomeTab.List ->
                     ListRoute(
                         onOpenPlace = onOpenPlace,
-                        onShare = { overlay = HomeOverlay.Share },
+                        onShare = { onOverlay(HomeOverlay.Share) },
                         onSettings = onSettings,
-                        onSearch = { overlay = HomeOverlay.Search },
+                        onSearch = { onOverlay(HomeOverlay.Search) },
                         onAdd = onAdd,
                     )
-                HomeTab.Map -> MapRoute(onOpenPlace = onOpenPlace, onSearch = { overlay = HomeOverlay.Search })
+                HomeTab.Map -> MapRoute(onOpenPlace = onOpenPlace, onSearch = { onOverlay(HomeOverlay.Search) })
             }
         }
         HomeBottomBar(
             tab = tab,
-            onTab = { tab = it },
+            onTab = onTab,
             onAdd = onAdd,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
         when (overlay) {
-            HomeOverlay.Share -> ShareSheet(onDismiss = { overlay = null })
+            HomeOverlay.Share -> ShareSheet(onDismiss = { onOverlay(null) })
             HomeOverlay.Search ->
                 SearchPanel(
-                    onDismiss = { overlay = null },
+                    onDismiss = { onOverlay(null) },
                     onOpenPlace = {
-                        overlay = null
+                        onOverlay(null)
                         onOpenPlace(it)
                     },
                 )

@@ -29,6 +29,8 @@ import com.easycd.nyamnyam.core.ui.notice.NoticeDialog
 import com.easycd.nyamnyam.core.ui.permission.rememberPermissionRequester
 import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.domain.model.AppPermission
+import com.easycd.nyamnyam.domain.model.Category
+import com.easycd.nyamnyam.domain.model.GeoPoint
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.feature.edit.component.EditForm
 import com.easycd.nyamnyam.feature.edit.component.PhotoSource
@@ -39,7 +41,7 @@ import com.easycd.nyamnyam.feature.edit.component.rememberPhotoPickers
 fun EditRoute(
     onClose: () -> Unit,
     onSaved: (PlaceId) -> Unit,
-    onPickLocation: () -> Unit,
+    onPickLocation: (Category, GeoPoint?) -> Unit,
     viewModel: EditViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -55,7 +57,7 @@ fun EditRoute(
                     requester.request(
                         AppPermission.LOCATION,
                     ) { viewModel.onEvent(EditEvent.LocationPermissionResult(it)) }
-                EditEffect.OpenPickLocation -> onPickLocation()
+                is EditEffect.OpenPickLocation -> onPickLocation(effect.category, effect.location)
                 EditEffect.Close -> onClose()
                 is EditEffect.Saved -> {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)

@@ -2,3 +2,8 @@
 plugins {
     alias(libs.plugins.nyamnyam.android.feature)
 }
+
+dependencies {
+    implementation(libs.naver.map.sdk)
+    implementation(libs.naver.map.compose)
+}

@@ -20,6 +20,7 @@ import com.easycd.nyamnyam.domain.model.ShareContent
 import com.easycd.nyamnyam.domain.model.ThemeMode
 import com.easycd.nyamnyam.domain.port.AddressResolver
 import com.easycd.nyamnyam.domain.port.BackupStore
+import com.easycd.nyamnyam.domain.port.Connectivity
 import com.easycd.nyamnyam.domain.port.ExternalLinks
 import com.easycd.nyamnyam.domain.port.LocationProvider
 import com.easycd.nyamnyam.domain.port.PermissionGate
@@ -198,4 +199,10 @@ class FakeExternalLinks : ExternalLinks {
     override fun openAppSettings() {
         settingsOpened++
     }
+}
+
+class FakeConnectivity(
+    var online: Boolean = true,
+) : Connectivity {
+    override fun isOnline() = online
 }

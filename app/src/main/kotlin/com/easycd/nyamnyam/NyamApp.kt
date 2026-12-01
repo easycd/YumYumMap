@@ -15,6 +15,7 @@ import com.easycd.nyamnyam.core.ui.component.LocalToastState
 import com.easycd.nyamnyam.core.ui.component.ToastHost
 import com.easycd.nyamnyam.core.ui.component.ToastState
 import com.easycd.nyamnyam.core.ui.glass.AppBackground
+import com.easycd.nyamnyam.core.ui.map.LocalMapAvailable
 import com.easycd.nyamnyam.navigation.AppLaunch
 import com.easycd.nyamnyam.navigation.NyamNavHost
 import com.easycd.nyamnyam.navigation.Route
@@ -39,6 +40,7 @@ fun NyamApp(
     CompositionLocalProvider(
         LocalToastState provides toast,
         LocalPhotoResolver provides photos.resolver,
+        LocalMapAvailable provides BuildConfig.HAS_MAP_KEY,
     ) {
         AppBackground {
             NyamNavHost(navController, start, Modifier.fillMaxSize())

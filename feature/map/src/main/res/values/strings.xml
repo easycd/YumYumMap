@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- S04 지도 -->
     <string name="map_title">지도</string>
+    <string name="map_only_category">%1$s만 보는 중</string>
+    <string name="map_only_category_cd">%1$s만 보는 중. 누르면 풀림</string>
+    <string name="map_no_result">조건에 맞는 맛집이 없어요</string>
+    <string name="map_my_location_cd">내 위치</string>
+    <string name="map_here_count">이 자리에 %1$d곳</string>
+    <string name="map_score">%1$s점</string>
+    <string name="map_open_detail">상세 보기</string>
+    <string name="map_pin_cd">%1$s, %2$s</string>
+    <string name="map_pin_group_cd">%1$s, %2$s, 이 자리에 %3$d곳</string>
+    <string name="map_search_cd">찾기</string>
+    <string name="map_region_all">전체</string>
+    <string name="toast_moved_to_me">현재 위치로 옮겼어요</string>
 </resources>

@@ -4,14 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.category.label
 import com.easycd.nyamnyam.core.ui.component.GlassIconButton
-import com.easycd.nyamnyam.core.ui.component.NyamChip
+import com.easycd.nyamnyam.core.ui.component.RegionChips
 import com.easycd.nyamnyam.core.ui.component.SegmentedControl
 import com.easycd.nyamnyam.core.ui.component.pressScale
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
@@ -72,7 +69,7 @@ fun ListHeader(
     }
 }
 
-/** 맨 왼쪽 돋보기(찾기)와 지역 칩. 칩은 맛집을 등록한 시·군·구만 나온다. */
+/** 맨 왼쪽 돋보기(찾기)와 지역 칩. */
 @Composable
 fun RegionChipRow(
     chips: List<RegionFilter>,
@@ -80,24 +77,7 @@ fun RegionChipRow(
     onEvent: (ListEvent) -> Unit,
     onSearch: () -> Unit,
 ) {
-    val all = listOf<RegionFilter>(RegionFilter.All) + chips
-    LazyRow(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        contentPadding = PaddingValues(end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        item(key = "search") {
-            GlassIconButton(NyamIcons.Search, stringResource(R.string.list_search_cd), onSearch, iconSize = 19.dp)
-        }
-        items(all, key = { it.label.ifEmpty { "all" } }) { region ->
-            NyamChip(
-                text = region.label.ifEmpty { stringResource(R.string.list_region_all) },
-                selected = region == selected,
-                onClick = { onEvent(ListEvent.RegionPicked(region)) },
-            )
-        }
-    }
+    RegionChips(chips, selected, { onEvent(ListEvent.RegionPicked(it)) }, onSearch, Modifier.padding(bottom = 10.dp))
 }
 
 /** 전체, 한식, 양식, 중식, 기타. 지역과 함께 걸 수 있다. */

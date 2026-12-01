@@ -13,6 +13,7 @@ import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.domain.model.Region
 import com.easycd.nyamnyam.domain.model.ResolvedAddress
+import com.easycd.nyamnyam.domain.usecase.CheckOnline
 import com.easycd.nyamnyam.domain.usecase.DiscardPhotos
 import com.easycd.nyamnyam.domain.usecase.FindDuplicate
 import com.easycd.nyamnyam.domain.usecase.GetPlace
@@ -22,6 +23,7 @@ import com.easycd.nyamnyam.domain.usecase.OpenAppSettings
 import com.easycd.nyamnyam.domain.usecase.ResolveCurrentAddress
 import com.easycd.nyamnyam.domain.usecase.SavePlace
 import com.easycd.nyamnyam.testing.FakeAddressResolver
+import com.easycd.nyamnyam.testing.FakeConnectivity
 import com.easycd.nyamnyam.testing.FakeExternalLinks
 import com.easycd.nyamnyam.testing.FakeLocationProvider
 import com.easycd.nyamnyam.testing.FakePermissionGate
@@ -51,6 +53,7 @@ class EditViewModelTest {
     private val gate = FakePermissionGate()
     private val photos = FakePhotoStore()
     private val links = FakeExternalLinks()
+    private val connectivity = FakeConnectivity()
 
     private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) =
         EditViewModel(
@@ -60,6 +63,7 @@ class EditViewModelTest {
             importPhoto = ImportPhoto(photos),
             discardPhotos = DiscardPhotos(photos),
             openAppSettings = OpenAppSettings(links),
+            checkOnline = CheckOnline(connectivity),
             saver =
                 EditSaver(
                     LocateAddress(resolver),
@@ -217,5 +221,29 @@ class EditViewModelTest {
             vm.onEvent(EditEvent.CloseRequested)
             assertNull(vm.state.value.notice)
             assertTrue(vm.state.value.draft.id != PlaceId.NEW)
+        }
+
+    @Test
+    @DisplayName("인터넷이 없으면 위치 정하기를 열지 않고 '주소를 직접 적어 주세요'")
+    fun pickOffline() =
+        runTest {
+            val vm = viewModel()
+            connectivity.online = false
+            vm.onEvent(EditEvent.PickOnMapRequested)
+            assertEquals(Notice.AddressManual, vm.state.value.notice)
+        }
+
+    @Test
+    @DisplayName("위치 정하기는 고른 종류와 지금 좌표로 열린다")
+    fun pickOnline() =
+        runTest {
+            val vm = viewModel()
+            vm.effects.test {
+                awaitItem()
+                vm.onEvent(EditEvent.LocationPermissionResult(true))
+                vm.onEvent(EditEvent.CategoryPicked(Category.CHINESE))
+                vm.onEvent(EditEvent.PickOnMapRequested)
+                assertEquals(EditEffect.OpenPickLocation(Category.CHINESE, here.location), awaitItem())
+            }
         }
 }

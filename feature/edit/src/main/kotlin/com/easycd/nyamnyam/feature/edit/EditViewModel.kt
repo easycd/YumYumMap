@@ -15,6 +15,7 @@ import com.easycd.nyamnyam.domain.model.PlaceDraft
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.domain.model.RegionParser
 import com.easycd.nyamnyam.domain.model.ResolvedAddress
+import com.easycd.nyamnyam.domain.usecase.CheckOnline
 import com.easycd.nyamnyam.domain.usecase.DiscardPhotos
 import com.easycd.nyamnyam.domain.usecase.GetPlace
 import com.easycd.nyamnyam.domain.usecase.ImportPhoto
@@ -47,6 +48,7 @@ class EditViewModel
         private val importPhoto: ImportPhoto,
         private val discardPhotos: DiscardPhotos,
         private val openAppSettings: OpenAppSettings,
+        private val checkOnline: CheckOnline,
         private val saver: EditSaver,
     ) : ViewModel() {
         private val mutable = MutableStateFlow(EditUiState())
@@ -86,7 +88,7 @@ class EditViewModel
                 is EditEvent.AddressChanged -> addressTyped(event.address)
                 is EditEvent.LocationPermissionResult -> if (event.granted) locate() else denied(AppPermission.LOCATION)
                 EditEvent.LocateRequested -> send(EditEffect.RequestLocationPermission)
-                EditEvent.PickOnMapRequested -> send(EditEffect.OpenPickLocation)
+                EditEvent.PickOnMapRequested -> openPickLocation()
                 is EditEvent.RatingChanged -> edit { copy(rating = rating.with(event.kind, event.value)) }
                 is EditEvent.ParkingPicked -> edit { copy(parking = event.parking) }
                 is EditEvent.MemoChanged -> edit { copy(memo = event.memo) }
@@ -223,25 +225,21 @@ class EditViewModel
         private fun answer(action: NoticeAction) {
             val notice = mutable.value.notice
             mutable.update { it.copy(notice = null) }
+            val confirmed = action == NoticeAction.Confirm
             when (notice) {
-                Notice.LeaveEditing -> if (action == NoticeAction.Confirm) close()
-                is Notice.Duplicate ->
-                    if (action ==
-                        NoticeAction.Confirm
-                    ) {
-                        save(allowDuplicate = true, skipLocate = true)
-                    }
-                Notice.LocationNotFound ->
-                    if (action ==
-                        NoticeAction.Confirm
-                    ) {
-                        send(EditEffect.OpenPickLocation)
-                    } else {
-                        save(false, skipLocate = true)
-                    }
-                is Notice.PermissionDenied -> if (action == NoticeAction.Confirm) openAppSettings()
+                Notice.LeaveEditing -> if (confirmed) close()
+                is Notice.Duplicate -> if (confirmed) save(allowDuplicate = true, skipLocate = true)
+                Notice.LocationNotFound -> if (confirmed) openPickLocation() else save(false, skipLocate = true)
+                is Notice.PermissionDenied -> if (confirmed) openAppSettings()
                 else -> Unit
             }
+        }
+
+        /** 인터넷이 없으면 지도를 불러올 수 없으므로 열지 않고 주소를 직접 적어 달라고 한다. */
+        private fun openPickLocation() {
+            if (!checkOnline()) return showNotice(Notice.AddressManual)
+            val draft = mutable.value.draft
+            send(EditEffect.OpenPickLocation(draft.category, draft.location))
         }
 
         private fun showNotice(notice: Notice) = mutable.update { it.copy(notice = notice) }

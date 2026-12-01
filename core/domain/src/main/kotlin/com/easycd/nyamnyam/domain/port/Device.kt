@@ -22,3 +22,8 @@ interface ExternalLinks {
 interface TimeProvider {
     fun now(): Instant
 }
+
+/** 인터넷에 연결되어 있는지. 지도는 인터넷이 있어야 불러올 수 있다. */
+interface Connectivity {
+    fun isOnline(): Boolean
+}
