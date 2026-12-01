@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,6 +74,9 @@ private fun PhoneHome(
 ) {
     var tab by rememberSaveable { mutableStateOf(HomeTab.List) }
     BackHandler(enabled = tab == HomeTab.Map) { tab = HomeTab.List }
+    // 지도 탭에서 추가했어도 저장한 뒤에는 목록으로 돌아가 새 카드가 반짝이는 것을 보여 준다.
+    val justSaved = LocalHomeHighlight.current.id
+    LaunchedEffect(justSaved) { if (justSaved != null) tab = HomeTab.List }
     // 지도는 화면 그림을 흐림 효과가 읽을 수 없어서, 지도 위 유리는 흐림 없이 진한 유리색으로 그린다.
     CompositionLocalProvider(LocalGlassBlur provides (tab == HomeTab.List)) {
         HomeContent(tab, onTab = { tab = it }, onOverlay, onOpenPlace, onAdd, onSettings)
