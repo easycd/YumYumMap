@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- S05 보내기 -->
     <string name="share_title">리스트 보내기</string>
+    <string name="share_region">보낼 지역</string>
+    <string name="share_region_hint">지역을 골라 주세요</string>
+    <string name="share_region_count">%1$d곳</string>
+    <string name="share_region_whole">%1$s 전체</string>
+    <string name="share_crumb_root">시·도</string>
+    <string name="share_format">보내는 모양</string>
+    <string name="share_format_text">텍스트 목록</string>
+    <string name="share_format_text_hint">주소를 복사하기 쉬워요</string>
+    <string name="share_format_card">카드 이미지</string>
+    <string name="share_format_card_hint">사진과 별점을 한 장에</string>
+    <string name="share_preview_empty">보낼 지역을 골라 주세요</string>
+    <string name="share_preview_more">외 %1$d곳</string>
+    <string name="share_send_kakao">카카오톡으로 보내기</string>
+    <string name="share_copy">글로 복사</string>
+    <string name="share_close_cd">닫기</string>
+    <string name="toast_share_sent">카카오톡으로 넘어가요</string>
+    <string name="toast_share_copied">복사했어요. 문자나 메신저에 붙여 넣으세요</string>
 </resources>

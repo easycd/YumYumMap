@@ -2,3 +2,7 @@
 plugins {
     alias(libs.plugins.nyamnyam.android.feature)
 }
+
+dependencies {
+    implementation(libs.coil.compose)
+}

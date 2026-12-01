@@ -32,6 +32,7 @@ class DataStoreSettings
                         themeMode = themeOf(prefs[THEME]),
                         lastBackupAt = prefs[LAST_BACKUP]?.let(Instant::ofEpochMilli),
                         onboardingDone = prefs[ONBOARDING_DONE] ?: false,
+                        lastShareFormat = prefs[SHARE_FORMAT] ?: AppSettings().lastShareFormat,
                     )
                 }.distinctUntilChanged()
 
@@ -45,6 +46,10 @@ class DataStoreSettings
 
         override suspend fun setOnboardingDone() {
             store.edit { it[ONBOARDING_DONE] = true }
+        }
+
+        override suspend fun setShareFormat(formatId: String) {
+            store.edit { it[SHARE_FORMAT] = formatId }
         }
 
         private fun keyOf(mode: ThemeMode) =
@@ -66,5 +71,6 @@ class DataStoreSettings
             private val THEME = stringPreferencesKey("theme_mode")
             private val LAST_BACKUP = longPreferencesKey("last_backup_at")
             private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+            private val SHARE_FORMAT = stringPreferencesKey("share_format")
         }
     }

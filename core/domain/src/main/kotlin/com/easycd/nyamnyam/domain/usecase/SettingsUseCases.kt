@@ -34,6 +34,15 @@ class MarkOnboardingDone
         suspend operator fun invoke() = settings.setOnboardingDone()
     }
 
+/** 보내기에서 고른 모양을 기억한다. */
+class RememberShareFormat
+    @Inject
+    constructor(
+        private val settings: SettingsStore,
+    ) {
+        suspend operator fun invoke(formatId: String) = settings.setShareFormat(formatId)
+    }
+
 class CheckPermission
     @Inject
     constructor(

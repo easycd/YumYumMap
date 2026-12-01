@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 보내는 글과 카드 이미지에 들어가는 문구. 받는 사람이 앱이 없어도 읽을 수 있게 쓴다. -->
+<resources>
+    <string name="share_header">냠냠지도 맛집 %1$d곳</string>
+    <string name="share_item_title">%1$d. %2$s (%3$s)</string>
+    <string name="share_item_rating">맛 %1$s · 청결 %2$s · 분위기 %3$s · %4$s</string>
+    <string name="share_none">-</string>
+    <string name="share_cat_korean">한식</string>
+    <string name="share_cat_western">양식</string>
+    <string name="share_cat_chinese">중식</string>
+    <string name="share_cat_etc">기타</string>
+    <string name="share_parking_available">주차 가능</string>
+    <string name="share_parking_unavailable">주차 불가</string>
+    <string name="share_parking_unknown">주차 모름</string>
+    <string name="share_chooser">맛집 목록 보내기</string>
+</resources>

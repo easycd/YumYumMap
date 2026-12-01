@@ -13,4 +13,6 @@ interface SettingsStore {
     suspend fun setLastBackupAt(time: Instant)
 
     suspend fun setOnboardingDone()
+
+    suspend fun setShareFormat(formatId: String)
 }

@@ -92,7 +92,7 @@ fun PillButton(
                 .sizeIn(minHeight = height)
                 .pressScale(interaction)
                 .alpha(if (enabled) 1f else .4f)
-                .then(if (style == PillStyle.Accent) Modifier.accentGlow(c.accent) else Modifier)
+                .then(if (style == PillStyle.Accent && enabled) Modifier.accentGlow(c.accent) else Modifier)
                 .clip(Dimens.pill)
                 .background(bg)
                 .then(if (style == PillStyle.Ghost) Modifier.border(1.dp, c.line2, Dimens.pill) else Modifier)

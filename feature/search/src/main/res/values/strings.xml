@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- S08 찾기 -->
     <string name="search_title">찾기</string>
+    <string name="search_mode_region">지역</string>
+    <string name="search_mode_name">가게 이름</string>
+    <string name="search_mode_category">음식 종류</string>
+    <string name="search_close_cd">닫기</string>
+    <string name="search_hint_region">지역 이름. 예: 성수동</string>
+    <string name="search_hint_name">가게 이름. 예: 칼국수</string>
+    <string name="search_input_cd">찾을 말</string>
+    <string name="search_crumb_root">전체</string>
+    <string name="search_whole">%1$s 전체</string>
+    <string name="search_all">전체</string>
+    <string name="search_all_categories">전체 종류</string>
+    <string name="search_count">%1$d곳</string>
+    <string name="search_none_region">\'%1$s\'에는 저장한 맛집이 없어요</string>
+    <string name="search_none_name">\'%1$s\'이 들어간 가게가 없어요</string>
+    <string name="search_place_sub">%1$s · %2$s</string>
 </resources>

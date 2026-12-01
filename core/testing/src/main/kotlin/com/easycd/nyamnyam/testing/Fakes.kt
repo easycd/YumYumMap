@@ -145,6 +145,8 @@ class FakeSettingsStore : SettingsStore {
     override suspend fun setLastBackupAt(time: Instant) = state.update { it.copy(lastBackupAt = time) }
 
     override suspend fun setOnboardingDone() = state.update { it.copy(onboardingDone = true) }
+
+    override suspend fun setShareFormat(formatId: String) = state.update { it.copy(lastShareFormat = formatId) }
 }
 
 class FakeBackupStore(
