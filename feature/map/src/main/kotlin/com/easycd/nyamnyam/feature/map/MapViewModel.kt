@@ -16,6 +16,7 @@ import com.easycd.nyamnyam.domain.model.RegionChip
 import com.easycd.nyamnyam.domain.model.RegionFilter
 import com.easycd.nyamnyam.domain.state.PlaceFilterHolder
 import com.easycd.nyamnyam.domain.usecase.GetCurrentLocation
+import com.easycd.nyamnyam.domain.usecase.LocateMissingPlaces
 import com.easycd.nyamnyam.domain.usecase.ObserveMapPins
 import com.easycd.nyamnyam.domain.usecase.ObserveRegionChips
 import com.easycd.nyamnyam.domain.usecase.OpenAppSettings
@@ -44,6 +45,8 @@ data class MapUiState(
     /** 고른 핀의 자리. 같은 자리의 맛집이 묶여 있으면 목록 말풍선을 띄운다. */
     val selected: GeoPoint? = null,
     val notice: Notice? = null,
+    /** 내 위치. 위치 권한이 있을 때만 알고, 지도에 점으로 보여 준다. */
+    val me: GeoPoint? = null,
 ) {
     val selectedPin: MapPin? get() = pins.firstOrNull { it.location == selected }
 }
@@ -96,13 +99,15 @@ class MapViewModel
         private val getCurrentLocation: GetCurrentLocation,
         private val openNaverSearch: OpenNaverSearch,
         private val openAppSettings: OpenAppSettings,
+        private val locateMissingPlaces: LocateMissingPlaces,
     ) : ViewModel() {
         private val selected = MutableStateFlow<GeoPoint?>(null)
         private val notice = MutableStateFlow<Notice?>(null)
+        private val me = MutableStateFlow<GeoPoint?>(null)
         private val pinsAndFilter = filter.flow.flatMapLatest { f -> observeMapPins(f).map { f to it } }
 
         val state: StateFlow<MapUiState> =
-            combine(pinsAndFilter, observeRegionChips(), selected, notice) { (f, pins), chips, sel, shown ->
+            combine(pinsAndFilter, observeRegionChips(), selected, notice, me) { (f, pins), chips, sel, shown, here ->
                 MapUiState(
                     loading = false,
                     pins = pins,
@@ -110,11 +115,19 @@ class MapViewModel
                     regionChips = chipsWithSelection(chips, f.region),
                     selected = sel?.takeIf { point -> pins.any { it.location == point } },
                     notice = shown,
+                    me = here,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapUiState())
 
         private val effectChannel = Channel<MapEffect>(Channel.BUFFERED)
         val effects: Flow<MapEffect> = effectChannel.receiveAsFlow()
+
+        init {
+            // 권한을 이미 받았으면 내 위치 점을 바로 보여 준다. 권한이 없으면 묻지 않고 넘어간다(버튼을 누를 때 묻는다).
+            viewModelScope.launch { (getCurrentLocation() as? Outcome.Ok)?.let { me.value = it.value } }
+            // 좌표 없이 저장된 곳이 있으면 지금 좌표를 찾아 핀으로 보여 준다.
+            viewModelScope.launch { locateMissingPlaces() }
+        }
 
         fun onEvent(event: MapEvent) {
             when (event) {
@@ -137,7 +150,10 @@ class MapViewModel
         private fun moveToMe() {
             viewModelScope.launch {
                 when (val here = getCurrentLocation()) {
-                    is Outcome.Ok -> effectChannel.send(MapEffect.MoveTo(here.value))
+                    is Outcome.Ok -> {
+                        me.value = here.value
+                        effectChannel.send(MapEffect.MoveTo(here.value))
+                    }
                     is Outcome.Fail -> if (here.error is AppError.PermissionDenied) denied()
                 }
             }

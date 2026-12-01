@@ -100,7 +100,11 @@ class FakePlaceRepository(
 class FakePhotoStore : PhotoStore {
     val deleted = mutableListOf<Photo>()
 
-    override suspend fun import(sourceUri: String): Outcome<Photo> = Outcome.Ok(Photo("copy-of-$sourceUri"))
+    /** 넣으면 사진 가져오기가 이 오류로 실패한다. 예: 저장 공간 부족 */
+    var importError: AppError? = null
+
+    override suspend fun import(sourceUri: String): Outcome<Photo> =
+        importError?.let { Outcome.Fail(it) } ?: Outcome.Ok(Photo("copy-of-$sourceUri"))
 
     override suspend fun delete(photos: List<Photo>) {
         deleted += photos

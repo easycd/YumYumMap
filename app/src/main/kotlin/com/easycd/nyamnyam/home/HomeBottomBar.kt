@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.R
 import com.easycd.nyamnyam.core.ui.component.pressScale
@@ -84,7 +85,7 @@ private fun TabPill(
         Box(Modifier.padding(5.dp).fillMaxHeight()) {
             Box(
                 Modifier
-                    .offset(x = x)
+                    .offset { IntOffset(x.roundToPx(), 0) }
                     .width(tabWidth)
                     .fillMaxHeight()
                     .shadow(5.dp, Dimens.pill, ambientColor = c.glassShadow, spotColor = c.glassShadow)

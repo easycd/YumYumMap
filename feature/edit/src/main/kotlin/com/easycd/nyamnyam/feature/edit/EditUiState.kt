@@ -9,6 +9,7 @@ import com.easycd.nyamnyam.domain.model.GeoPoint
 import com.easycd.nyamnyam.domain.model.Parking
 import com.easycd.nyamnyam.domain.model.PlaceDraft
 import com.easycd.nyamnyam.domain.model.PlaceId
+import com.easycd.nyamnyam.domain.model.ResolvedAddress
 
 /** S02 추가·수정 화면에 필요한 값 전부. */
 @Immutable
@@ -52,6 +53,11 @@ sealed interface EditEvent {
     data object LocateRequested : EditEvent
 
     data object PickOnMapRequested : EditEvent
+
+    /** 위치 정하기(S09)에서 자리를 정하고 돌아왔다. */
+    data class LocationPicked(
+        val picked: ResolvedAddress,
+    ) : EditEvent
 
     data class RatingChanged(
         val kind: RatingKind,

@@ -1,7 +1,7 @@
 package com.easycd.nyamnyam.core.data.backup
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import com.easycd.nyamnyam.core.data.photo.PhotoFiles
 import com.easycd.nyamnyam.domain.common.AppError
 import com.easycd.nyamnyam.domain.common.Outcome
@@ -45,9 +45,9 @@ class ZipBackupStore
             target: BackupLocation,
             places: List<Place>,
         ): Outcome<Unit> =
-            io {
+            io(otherIoError = { AppError.Unknown(it) }) {
                 val out =
-                    context.contentResolver.openOutputStream(Uri.parse(target.uri), "wt")
+                    context.contentResolver.openOutputStream(target.uri.toUri(), "wt")
                         ?: throw IOException("열 수 없는 위치")
                 ZipOutputStream(out.buffered()).use { zip ->
                     zip.text(BackupFormat.MANIFEST, json.encodeToString(Manifest.serializer(), manifest(places.size)))
@@ -70,6 +70,8 @@ class ZipBackupStore
                     is Outcome.Fail -> unpacked
                     is Outcome.Ok ->
                         unpacked.value.use { u ->
+                            // 합칠지 바꿀지 묻기 전에, 사진을 옮길 자리가 있는지 먼저 본다.
+                            ensureRoomForPhotos(u)
                             Outcome.Ok(
                                 BackupInfo(u.records.size, Instant.parse(u.manifest.createdAt), u.manifest.appVersion),
                             )
@@ -86,14 +88,17 @@ class ZipBackupStore
             }
 
         /** 사진은 새 이름으로 옮긴다. 지금 있는 사진과 이름이 겹치지 않게 한다. */
-        private fun movePhotos(u: Unpacked): List<Place> {
-            val dir = photos.ensureDirectory()
+        private fun ensureRoomForPhotos(u: Unpacked) {
             val needed =
                 u.dir
                     .walkTopDown()
                     .filter { it.isFile }
                     .sumOf { it.length() }
-            if (dir.usableSpace < needed + RESERVE_BYTES) throw NoSpace()
+            if (photos.ensureDirectory().usableSpace < needed + RESERVE_BYTES) throw NoSpace()
+        }
+
+        private fun movePhotos(u: Unpacked): List<Place> {
+            ensureRoomForPhotos(u)
             val renamed = HashMap<String, String>()
             u.records.flatMap { it.photos }.distinct().forEach { old ->
                 val src = File(u.dir, BackupFormat.PHOTO_DIR + old)
@@ -108,7 +113,7 @@ class ZipBackupStore
         private fun unpack(source: BackupLocation): Outcome<Unpacked> {
             val dir = File(context.cacheDir, "restore").apply { deleteRecursively() }.apply { mkdirs() }
             val input =
-                context.contentResolver.openInputStream(Uri.parse(source.uri))
+                context.contentResolver.openInputStream(source.uri.toUri())
                     ?: return fail(dir, AppError.Backup.NotOurs)
             input.use { stream -> extract(ZipInputStream(stream.buffered()), dir) }
             val manifestFile = File(dir, BackupFormat.MANIFEST)
@@ -183,8 +188,14 @@ class ZipBackupStore
             return Outcome.Fail(error)
         }
 
-        /** 파일 일은 IO 스레드에서. 깨진 ZIP은 손상, 공간 부족은 저장 공간 오류로 바꾼다. */
-        private suspend fun <T> io(block: () -> Outcome<T>): Outcome<T> =
+        /**
+         * 파일 일은 IO 스레드에서. 깨진 ZIP은 손상, 공간 부족은 저장 공간 오류로 바꾼다.
+         * 그 밖의 입출력 오류는 읽을 때는 손상으로, 쓸 때는 [otherIoError]로 알린다(쓰다 실패한 걸 '손상'이라 하면 틀린 안내다).
+         */
+        private suspend fun <T> io(
+            otherIoError: (IOException) -> AppError = { AppError.Backup.Corrupted },
+            block: () -> Outcome<T>,
+        ): Outcome<T> =
             withContext(Dispatchers.IO) {
                 try {
                     block()
@@ -195,19 +206,16 @@ class ZipBackupStore
                 } catch (_: SerializationException) {
                     Outcome.Fail(AppError.Backup.Corrupted)
                 } catch (e: IOException) {
-                    Outcome.Fail(
-                        if (e.message?.contains("ENOSPC") ==
-                            true
-                        ) {
-                            AppError.StorageFull
-                        } else {
-                            AppError.Backup.Corrupted
-                        },
-                    )
+                    Outcome.Fail(if (isNoSpace(e)) AppError.StorageFull else otherIoError(e))
                 } catch (e: SecurityException) {
                     Outcome.Fail(AppError.Unknown(e))
                 }
             }
+
+        private fun isNoSpace(e: IOException): Boolean {
+            val message = e.message.orEmpty()
+            return "ENOSPC" in message || "No space" in message
+        }
 
         private class NoSpace : IOException()
 

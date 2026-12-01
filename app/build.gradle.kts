@@ -87,4 +87,11 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.konsist)
+
+    // 접힘 상태를 흉내 내는 기기 테스트
+    androidTestImplementation(libs.androidx.window.testing)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -1,10 +1,12 @@
 package com.easycd.nyamnyam.feature.edit
 
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
@@ -64,5 +66,15 @@ class EditScreenTest {
         rule.onNodeWithContentDescription(context.getString(R.string.edit_close_cd)).performClick()
 
         assertTrue(EditEvent.CloseRequested in events)
+    }
+
+    @Test
+    fun koreanTextGoesIntoName() {
+        show(EditUiState(loaded = true))
+
+        // 맨 위 입력 칸이 가게 이름이다.
+        rule.onAllNodes(hasSetTextAction())[0].performTextInput("골목 손칼국수")
+
+        assertTrue(EditEvent.NameChanged("골목 손칼국수") in events)
     }
 }

@@ -9,11 +9,14 @@ import com.easycd.nyamnyam.domain.model.GeoPoint
 import com.easycd.nyamnyam.domain.model.RegionFilter
 import com.easycd.nyamnyam.domain.state.PlaceFilterHolder
 import com.easycd.nyamnyam.domain.usecase.GetCurrentLocation
+import com.easycd.nyamnyam.domain.usecase.LocateMissingPlaces
 import com.easycd.nyamnyam.domain.usecase.ObserveMapPins
 import com.easycd.nyamnyam.domain.usecase.ObserveRegionChips
 import com.easycd.nyamnyam.domain.usecase.OpenAppSettings
 import com.easycd.nyamnyam.domain.usecase.OpenNaverSearch
 import com.easycd.nyamnyam.testing.BUSAN
+import com.easycd.nyamnyam.testing.FakeAddressResolver
+import com.easycd.nyamnyam.testing.FakeConnectivity
 import com.easycd.nyamnyam.testing.FakeExternalLinks
 import com.easycd.nyamnyam.testing.FakeLocationProvider
 import com.easycd.nyamnyam.testing.FakePermissionGate
@@ -56,6 +59,7 @@ class MapViewModelTest {
             GetCurrentLocation(gate, FakeLocationProvider(Ok(GeoPoint(37.5, 127.0)))),
             OpenNaverSearch(links),
             OpenAppSettings(links),
+            LocateMissingPlaces(repo, FakeAddressResolver(), FakeConnectivity()),
         )
 
     @Test

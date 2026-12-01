@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.exifinterface.media.ExifInterface
 import com.easycd.nyamnyam.domain.common.AppError
 import com.easycd.nyamnyam.domain.common.Outcome
@@ -35,7 +36,7 @@ class FilePhotoStore
                 try {
                     val dir = files.ensureDirectory()
                     if (dir.usableSpace < MIN_FREE_BYTES) return@withContext Outcome.Fail(AppError.StorageFull)
-                    val uri = Uri.parse(sourceUri)
+                    val uri = sourceUri.toUri()
                     val bitmap = decodeScaled(uri) ?: return@withContext Outcome.Fail(AppError.Unknown())
                     val upright = rotateUpright(bitmap, orientationOf(uri))
                     val name = "${UUID.randomUUID()}.jpg"

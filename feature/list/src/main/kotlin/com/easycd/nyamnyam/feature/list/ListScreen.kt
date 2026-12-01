@@ -40,8 +40,17 @@ fun ListRoute(
     onSearch: () -> Unit,
     onAdd: () -> Unit,
     selectedPlace: PlaceId? = null,
+    /** 방금 저장해 반짝일 맛집. 넘긴 뒤 [onHighlightUsed]로 비운다. */
+    highlight: PlaceId? = null,
+    onHighlightUsed: () -> Unit = {},
     viewModel: ListViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(highlight) {
+        highlight?.let {
+            viewModel.onEvent(ListEvent.Highlighted(it))
+            onHighlightUsed()
+        }
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     ListScreen(
         state = state,

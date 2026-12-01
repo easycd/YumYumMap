@@ -32,6 +32,7 @@ import com.easycd.nyamnyam.domain.model.AppPermission
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.GeoPoint
 import com.easycd.nyamnyam.domain.model.PlaceId
+import com.easycd.nyamnyam.domain.model.ResolvedAddress
 import com.easycd.nyamnyam.feature.edit.component.EditForm
 import com.easycd.nyamnyam.feature.edit.component.PhotoSource
 import com.easycd.nyamnyam.feature.edit.component.rememberPhotoPickers
@@ -42,8 +43,17 @@ fun EditRoute(
     onClose: () -> Unit,
     onSaved: (PlaceId) -> Unit,
     onPickLocation: (Category, GeoPoint?) -> Unit,
+    /** 위치 정하기에서 막 돌아왔을 때 고른 자리. 한 번 넘기면 [onPickedLocationUsed]로 비운다. */
+    pickedLocation: ResolvedAddress? = null,
+    onPickedLocationUsed: () -> Unit = {},
     viewModel: EditViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(pickedLocation) {
+        pickedLocation?.let {
+            viewModel.onEvent(EditEvent.LocationPicked(it))
+            onPickedLocationUsed()
+        }
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val requester = rememberPermissionRequester()
     val toast = LocalToastState.current

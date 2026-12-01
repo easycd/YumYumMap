@@ -27,7 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.glass.GlassLevel
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
@@ -59,7 +61,7 @@ fun BottomSheetOverlay(
     val motion = NyamTheme.motion
     val rise = remember { Animatable(if (motion.reduced) 0f else 1f) }
     LaunchedEffect(Unit) { rise.animateTo(0f, tween(motion.ms(motion.sheetRise), easing = motion.spring)) }
-    val maxHeight = LocalConfiguration.current.screenHeightDp.dp * .9f
+    val maxHeight = windowHeight() * .9f
     Box(Modifier.fillMaxSize()) {
         Scrim(onDismiss)
         GlassSurface(
@@ -116,7 +118,7 @@ fun TopDropOverlay(
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .padding(8.dp)
-                    .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .84f)
+                    .heightIn(max = windowHeight() * .84f)
                     .graphicsLayer {
                         translationY = -drop.value * size.height
                         alpha = 1f - drop.value
@@ -129,3 +131,11 @@ fun TopDropOverlay(
         }
     }
 }
+
+/** 지금 창의 높이. 접는 폰이나 화면 나누기에서도 실제 창 크기를 따른다. */
+@Composable
+private fun windowHeight(): Dp =
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp()
+    }

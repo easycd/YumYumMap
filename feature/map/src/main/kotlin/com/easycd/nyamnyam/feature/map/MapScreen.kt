@@ -88,7 +88,8 @@ fun MapScreen(
             RegionChips(state.regionChips, state.filter.region, { onEvent(MapEvent.RegionPicked(it)) }, onSearch)
             state.filter.category?.let { CategoryOnlyChip(it, onClear = { onEvent(MapEvent.CategoryCleared) }) }
         }
-        if (LocalMapAvailable.current && !state.loading && state.pins.isEmpty()) {
+        // 걸어 둔 조건 때문에 핀이 하나도 없을 때만 알린다. 아직 저장한 곳이 없으면 빈 지도가 맞다.
+        if (LocalMapAvailable.current && !state.loading && state.filter.isFiltering && state.pins.isEmpty()) {
             GlassSurface(
                 Modifier.align(Alignment.Center),
                 shape = Dimens.pill,

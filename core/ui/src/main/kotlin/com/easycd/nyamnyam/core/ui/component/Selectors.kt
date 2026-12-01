@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.theme.Dimens
@@ -101,7 +102,7 @@ fun <T> SegmentedControl(
             if (index >= 0) {
                 Box(
                     Modifier
-                        .offset(x = x)
+                        .offset { IntOffset(x.roundToPx(), 0) }
                         .width(cell)
                         .fillMaxHeight()
                         .shadow(4.dp, Dimens.pill, ambientColor = c.glassShadow, spotColor = c.glassShadow)

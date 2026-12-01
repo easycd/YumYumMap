@@ -4,6 +4,7 @@ import com.easycd.nyamnyam.core.ui.notice.Notice
 import com.easycd.nyamnyam.domain.common.AppError
 import com.easycd.nyamnyam.domain.common.Outcome
 import com.easycd.nyamnyam.domain.model.DraftError
+import com.easycd.nyamnyam.domain.model.GeoPoint
 import com.easycd.nyamnyam.domain.model.PlaceDraft
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.domain.model.Region
@@ -39,6 +40,10 @@ class EditSaver
                 val located: PlaceDraft?,
             ) : Result
         }
+
+        /** 적힌 주소의 좌표. 못 찾으면 null. 위치 정하기(S09)를 그 주소에서 열 때 쓴다. */
+        suspend fun pointOf(address: String): GeoPoint? =
+            if (address.isBlank()) null else (locateAddress(address) as? Outcome.Ok)?.value?.location
 
         suspend fun save(
             draft: PlaceDraft,

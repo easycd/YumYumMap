@@ -8,6 +8,7 @@ import com.easycd.nyamnyam.core.ui.notice.toNotice
 import com.easycd.nyamnyam.domain.common.Outcome
 import com.easycd.nyamnyam.domain.model.RegionFilter
 import com.easycd.nyamnyam.domain.model.RegionNode
+import com.easycd.nyamnyam.domain.model.ShareContent
 import com.easycd.nyamnyam.domain.model.ShareList
 import com.easycd.nyamnyam.domain.port.ShareIds
 import com.easycd.nyamnyam.domain.state.PlaceFilterHolder
@@ -110,11 +111,25 @@ class ShareViewModel
             if (s.places.isEmpty()) return mutable.update { it.copy(preview = null) }
             previewJob =
                 viewModelScope.launch {
-                    val sample = if (s.format == ShareIds.FORMAT_TEXT) s.places.take(PREVIEW_COUNT) else s.places
-                    val content = (formatShare(s.format, sample) as? Outcome.Ok)?.value
-                    mutable.update { it.copy(preview = content) }
+                    // 보낼 목록 전체로 만들어야 머리글의 수가 실제로 보내는 수와 같다. 글 목록은 앞 몇 곳만 보여 준다.
+                    val content = (formatShare(s.format, s.places) as? Outcome.Ok)?.value
+                    mutable.update { it.copy(preview = content?.let(::shortened)) }
                 }
         }
+
+        /** 글 목록은 머리글과 앞 [PREVIEW_COUNT]곳까지만. 항목은 빈 줄로 나뉜다. */
+        private fun shortened(content: ShareContent): ShareContent =
+            when (content) {
+                is ShareContent.Text ->
+                    content.copy(
+                        text =
+                            content.text
+                                .split(ENTRY_SEPARATOR)
+                                .take(1 + PREVIEW_COUNT)
+                                .joinToString(ENTRY_SEPARATOR),
+                    )
+                else -> content
+            }
 
         private fun send(
             channelId: String,
@@ -182,6 +197,7 @@ class ShareViewModel
 
         private companion object {
             const val PREVIEW_COUNT = 2
+            const val ENTRY_SEPARATOR = "\n\n"
         }
     }
 

@@ -26,6 +26,7 @@ import com.easycd.nyamnyam.domain.usecase.CreateBackup
 import com.easycd.nyamnyam.domain.usecase.DeletePlace
 import com.easycd.nyamnyam.domain.usecase.FindDuplicate
 import com.easycd.nyamnyam.domain.usecase.FormatShare
+import com.easycd.nyamnyam.domain.usecase.LocateMissingPlaces
 import com.easycd.nyamnyam.domain.usecase.ObserveCategoryCounts
 import com.easycd.nyamnyam.domain.usecase.ObserveMapPins
 import com.easycd.nyamnyam.domain.usecase.ObservePlaces
@@ -41,6 +42,7 @@ import com.easycd.nyamnyam.testing.BUSAN
 import com.easycd.nyamnyam.testing.FakeAddressResolver
 import com.easycd.nyamnyam.testing.FakeBackupStore
 import com.easycd.nyamnyam.testing.FakeChannel
+import com.easycd.nyamnyam.testing.FakeConnectivity
 import com.easycd.nyamnyam.testing.FakeLocationProvider
 import com.easycd.nyamnyam.testing.FakePermissionGate
 import com.easycd.nyamnyam.testing.FakePhotoStore
@@ -407,5 +409,22 @@ class UseCaseTest {
             val result = RestoreBackup(repo, store, FakePhotoStore())(BackupLocation("f"), RestoreMode.REPLACE)
             assertEquals(Outcome.Fail(AppError.Backup.Corrupted), result)
             assertEquals(sample, repo.current)
+        }
+
+    @Test
+    @DisplayName("좌표 없이 저장된 곳은 인터넷이 될 때 주소로 좌표를 채운다. 지역은 그대로 둔다")
+    fun locateMissing() =
+        runTest {
+            val repo = FakePlaceRepository(listOf(place(id = 1, location = null), place(id = 2, name = "있는 곳")))
+            val point = GeoPoint(37.1, 127.1)
+            val resolver = FakeAddressResolver(Outcome.Ok(ResolvedAddress("다른 주소", BUSAN, point)))
+
+            assertEquals(0, LocateMissingPlaces(repo, resolver, FakeConnectivity(online = false))())
+            assertNull(repo.get(PlaceId(1))!!.location)
+
+            assertEquals(1, LocateMissingPlaces(repo, resolver, FakeConnectivity())())
+            val filled = repo.get(PlaceId(1))!!
+            assertEquals(point, filled.location)
+            assertEquals(MAPO_YEONNAM, filled.region)
         }
 }

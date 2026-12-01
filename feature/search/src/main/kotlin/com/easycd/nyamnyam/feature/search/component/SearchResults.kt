@@ -49,10 +49,10 @@ fun SearchResults(
 }
 
 @Composable
-private fun pinIcon() = Icon(NyamIcons.Pin, null, tint = NyamTheme.colors.ink2, modifier = Modifier.size(16.dp))
+private fun PinIcon() = Icon(NyamIcons.Pin, null, tint = NyamTheme.colors.ink2, modifier = Modifier.size(16.dp))
 
 @Composable
-private fun listIcon() = Icon(NyamIcons.List, null, tint = NyamTheme.colors.ink2, modifier = Modifier.size(16.dp))
+private fun ListIcon() = Icon(NyamIcons.List, null, tint = NyamTheme.colors.ink2, modifier = Modifier.size(16.dp))
 
 /** 전체 > 시·도 > 시·군·구. 첫 줄은 지금 단계 전체. 동을 누르면 바로 그 동 맛집을 보여 준다. */
 @Composable
@@ -71,7 +71,7 @@ private fun RegionLevels(
                 whole?.filter ?: RegionFilter.All,
             ),
         )
-    }) { listIcon() }
+    }) { ListIcon() }
     state.levelNodes.forEachIndexed { i, node ->
         val more = node.children.isNotEmpty() && state.path.size < 2
         ResultRow(
@@ -80,7 +80,7 @@ private fun RegionLevels(
             count(node.count),
             { send(SearchEvent.NodeClicked(node)) },
             more = more,
-        ) { pinIcon() }
+        ) { PinIcon() }
     }
 }
 
@@ -97,7 +97,7 @@ private fun RegionMatches(
             node.filter.label,
             count(node.count),
             { send(SearchEvent.RegionChosen(node.filter)) },
-        ) { pinIcon() }
+        ) { PinIcon() }
     }
 }
 
@@ -139,7 +139,7 @@ private fun CategoryResults(
 ) {
     ResultRow(0, stringResource(R.string.search_all_categories), count(state.total), {
         send(SearchEvent.CategoryChosen(null))
-    }) { listIcon() }
+    }) { ListIcon() }
     state.categories.forEachIndexed { i, item ->
         ResultRow(
             i + 1,

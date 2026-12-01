@@ -13,6 +13,7 @@ import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.domain.model.Region
 import com.easycd.nyamnyam.domain.model.ResolvedAddress
+import com.easycd.nyamnyam.domain.port.LocationProvider
 import com.easycd.nyamnyam.domain.usecase.CheckOnline
 import com.easycd.nyamnyam.domain.usecase.DiscardPhotos
 import com.easycd.nyamnyam.domain.usecase.FindDuplicate
@@ -30,9 +31,12 @@ import com.easycd.nyamnyam.testing.FakePermissionGate
 import com.easycd.nyamnyam.testing.FakePhotoStore
 import com.easycd.nyamnyam.testing.FakePlaceRepository
 import com.easycd.nyamnyam.testing.FixedTime
+import com.easycd.nyamnyam.testing.MAPO_SEOGYO
 import com.easycd.nyamnyam.testing.MAPO_YEONNAM
 import com.easycd.nyamnyam.testing.MainDispatcherExtension
 import com.easycd.nyamnyam.testing.place
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -55,21 +59,23 @@ class EditViewModelTest {
     private val links = FakeExternalLinks()
     private val connectivity = FakeConnectivity()
 
-    private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) =
-        EditViewModel(
-            savedState = handle,
-            getPlace = GetPlace(repo),
-            resolveCurrentAddress = ResolveCurrentAddress(gate, FakeLocationProvider(), resolver),
-            importPhoto = ImportPhoto(photos),
-            discardPhotos = DiscardPhotos(photos),
-            openAppSettings = OpenAppSettings(links),
-            checkOnline = CheckOnline(connectivity),
-            saver =
-                EditSaver(
-                    LocateAddress(resolver),
-                    SavePlace(repo, FindDuplicate(repo), resolver, photos, FixedTime()),
-                ),
-        )
+    private fun viewModel(
+        handle: SavedStateHandle = SavedStateHandle(),
+        location: LocationProvider = FakeLocationProvider(),
+    ) = EditViewModel(
+        savedState = handle,
+        getPlace = GetPlace(repo),
+        resolveCurrentAddress = ResolveCurrentAddress(gate, location, resolver),
+        importPhoto = ImportPhoto(photos),
+        discardPhotos = DiscardPhotos(photos),
+        openAppSettings = OpenAppSettings(links),
+        checkOnline = CheckOnline(connectivity),
+        saver =
+            EditSaver(
+                LocateAddress(resolver),
+                SavePlace(repo, FindDuplicate(repo), resolver, photos, FixedTime()),
+            ),
+    )
 
     @Test
     @DisplayName("새로 추가하면 위치 권한을 묻고, 허용하면 현재 위치 주소와 지역을 채운다")
@@ -207,6 +213,17 @@ class EditViewModelTest {
         }
 
     @Test
+    @DisplayName("저장 공간이 모자라 사진을 못 가져오면 알리고, 사진 칸은 그대로다")
+    fun photoStorageFull() =
+        runTest {
+            photos.importError = AppError.StorageFull
+            val vm = viewModel()
+            vm.onEvent(EditEvent.PhotosPicked(listOf("content://1")))
+            assertEquals(Notice.StorageFull, vm.state.value.notice)
+            assertEquals(emptyList(), vm.state.value.draft.photos)
+        }
+
+    @Test
     @DisplayName("사진은 5장까지, 끌어서 순서를 바꾸면 맨 앞이 대표가 된다")
     fun photos() =
         runTest {
@@ -245,6 +262,39 @@ class EditViewModelTest {
             connectivity.online = false
             vm.onEvent(EditEvent.PickOnMapRequested)
             assertEquals(Notice.AddressManual, vm.state.value.notice)
+        }
+
+    @Test
+    @DisplayName("주소만 직접 적었으면 위치 정하기는 그 주소 자리에서 열린다")
+    fun pickAtTypedAddress() =
+        runTest {
+            val vm = viewModel()
+            vm.onEvent(EditEvent.AddressChanged("서울 마포구 연남동 239-10"))
+            vm.effects.test {
+                assertEquals(EditEffect.RequestLocationPermission, awaitItem())
+                vm.onEvent(EditEvent.PickOnMapRequested)
+                assertEquals(EditEffect.OpenPickLocation(Category.ETC, here.location), awaitItem())
+            }
+        }
+
+    @Test
+    @DisplayName("현재 위치를 찾는 중에 지도에서 자리를 정하면, 늦게 온 현재 위치가 덮어쓰지 않는다")
+    fun pickedWinsOverSlowGps() =
+        runTest {
+            val gps = CompletableDeferred<Outcome<GeoPoint>>()
+            val slow =
+                object : LocationProvider {
+                    override suspend fun current() = gps.await()
+                }
+            val handle = SavedStateHandle()
+            val vm = viewModel(handle, slow)
+            vm.onEvent(EditEvent.LocationPermissionResult(granted = true))
+            val picked = ResolvedAddress("서울 마포구 양화로23길 10-5", MAPO_SEOGYO, GeoPoint(37.55, 126.92))
+            vm.onEvent(EditEvent.LocationPicked(picked))
+            gps.complete(Outcome.Ok(GeoPoint(37.56, 126.92)))
+            advanceUntilIdle()
+            assertEquals(picked.address, vm.state.value.draft.address)
+            assertEquals(picked.location, vm.state.value.draft.location)
         }
 
     @Test

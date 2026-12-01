@@ -115,4 +115,18 @@ class SettingsViewModelTest {
             assertEquals(1, links.storeOpened)
             assertEquals(1, repo.current.size)
         }
+
+    @Test
+    @DisplayName("불러오다 저장 공간이 모자라면 알리고 지금 목록은 그대로 둔다")
+    fun restoreStorageFull() =
+        runTest {
+            backups.readResult = Outcome.Fail(AppError.StorageFull)
+            val vm = viewModel()
+            vm.state.test {
+                vm.onEvent(SettingsEvent.RestoreSourcePicked("content://file"))
+                assertEquals(Notice.StorageFull, expectMostRecentItem().notice)
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertEquals(listOf(place(1).name), repo.current.map { it.name })
+        }
 }

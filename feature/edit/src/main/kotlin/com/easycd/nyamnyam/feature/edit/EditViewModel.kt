@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,11 +63,6 @@ class EditViewModel
 
         init {
             viewModelScope.launch { load() }
-            viewModelScope.launch {
-                PickedLocation.addressFlow(savedState).filterNotNull().collect {
-                    PickedLocation.take(savedState)?.let(::applyResolved)
-                }
-            }
         }
 
         private suspend fun load() {
@@ -89,6 +83,7 @@ class EditViewModel
                 is EditEvent.LocationPermissionResult -> if (event.granted) locate() else denied(AppPermission.LOCATION)
                 EditEvent.LocateRequested -> send(EditEffect.RequestLocationPermission)
                 EditEvent.PickOnMapRequested -> openPickLocation()
+                is EditEvent.LocationPicked -> picked(event.picked)
                 is EditEvent.RatingChanged -> edit { copy(rating = rating.with(event.kind, event.value)) }
                 is EditEvent.ParkingPicked -> edit { copy(parking = event.parking) }
                 is EditEvent.MemoChanged -> edit { copy(memo = event.memo) }
@@ -150,6 +145,13 @@ class EditViewModel
             val untouched = original.isNew && mutable.value.draft == original
             applyResolved(resolved)
             if (untouched) original = mutable.value.draft
+        }
+
+        /** 지도에서 정한 자리가 우선이다. 아직 찾는 중인 현재 위치가 나중에 덮어쓰지 않게 멈춘다. */
+        private fun picked(resolved: ResolvedAddress) {
+            findJob?.cancel()
+            mutable.update { it.copy(finding = false) }
+            applyResolved(resolved)
         }
 
         private fun applyResolved(resolved: ResolvedAddress) {
@@ -249,7 +251,11 @@ class EditViewModel
         private fun openPickLocation() {
             if (!checkOnline()) return showNotice(Notice.AddressManual)
             val draft = mutable.value.draft
-            send(EditEffect.OpenPickLocation(draft.category, draft.location))
+            // 주소만 적어 두었으면 그 주소 자리에서 연다. 좌표를 못 찾으면 현재 위치에서 연다.
+            viewModelScope.launch {
+                val at = draft.location ?: saver.pointOf(draft.address)
+                effectChannel.send(EditEffect.OpenPickLocation(draft.category, at))
+            }
         }
 
         private fun showNotice(notice: Notice) = mutable.update { it.copy(notice = notice) }

@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.window.core.layout.WindowSizeClass
 import com.easycd.nyamnyam.core.ui.glass.LocalGlassBlur
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
@@ -49,14 +48,18 @@ fun HomeScreen(
 ) {
     var overlay by rememberSaveable { mutableStateOf<HomeOverlay?>(null) }
     BackHandler(enabled = overlay != null) { overlay = null }
-    val info = currentWindowAdaptiveInfo()
-    val wide = info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val layout = HomeLayout.of(currentWindowAdaptiveInfo())
+    val wide = layout == HomeLayout.Wide
     var openInPane by remember { mutableStateOf<(PlaceId) -> Unit>({}) }
     Box(Modifier.fillMaxSize()) {
-        when {
-            wide -> WideHome(onSettings, onHighlight, onOverlay = { overlay = it }, onPaneReady = { openInPane = it })
-            info.windowPosture.isTabletop -> TabletopHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
-            else -> PhoneHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
+        when (layout) {
+            HomeLayout.Wide ->
+                WideHome(onSettings, onHighlight, onOverlay = { overlay = it }, onPaneReady = {
+                    openInPane =
+                        it
+                })
+            HomeLayout.Tabletop -> TabletopHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
+            HomeLayout.Phone -> PhoneHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
         }
         HomeOverlays(overlay, onOverlay = { overlay = it }, onOpenPlace = if (wide) openInPane else onOpenPlace)
     }
@@ -121,6 +124,8 @@ private fun HomeContent(
             when (current) {
                 HomeTab.List ->
                     ListRoute(
+                        highlight = LocalHomeHighlight.current.id,
+                        onHighlightUsed = LocalHomeHighlight.current.used,
                         onOpenPlace = onOpenPlace,
                         onShare = { onOverlay(HomeOverlay.Share) },
                         onSettings = onSettings,

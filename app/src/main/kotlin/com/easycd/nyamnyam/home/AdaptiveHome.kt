@@ -32,6 +32,7 @@ import com.easycd.nyamnyam.feature.list.ListRoute
 import com.easycd.nyamnyam.feature.map.MapRoute
 import com.easycd.nyamnyam.navigation.Route
 import com.easycd.nyamnyam.navigation.pickLocationDestination
+import com.easycd.nyamnyam.navigation.pickedLocation
 
 /**
  * 폴드를 펼쳤을 때(폭 600dp 이상): 왼쪽 칸에 목록이 고정되고, 오른쪽 칸은 처음엔 지도,
@@ -62,6 +63,8 @@ fun WideHome(
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxHeight()) {
             ListRoute(
+                highlight = LocalHomeHighlight.current.id,
+                onHighlightUsed = LocalHomeHighlight.current.used,
                 onOpenPlace = openPlace,
                 onShare = { onOverlay(HomeOverlay.Share) },
                 onSettings = onSettings,
@@ -79,7 +82,7 @@ fun WideHome(
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(NyamTheme.colors.line2))
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            PaneNavHost(pane, openPlace, onHighlight)
+            PaneNavHost(pane, openPlace, onHighlight, onSearch = { onOverlay(HomeOverlay.Search) })
         }
     }
 }
@@ -90,11 +93,12 @@ private fun PaneNavHost(
     pane: NavHostController,
     openPlace: (PlaceId) -> Unit,
     onHighlight: (PlaceId) -> Unit,
+    onSearch: () -> Unit,
 ) {
     NavHost(pane, startDestination = Route.PaneMap) {
         composable<Route.PaneMap> {
             CompositionLocalProvider(LocalGlassBlur provides false) {
-                MapRoute(onOpenPlace = openPlace, onSearch = {})
+                MapRoute(onOpenPlace = openPlace, onSearch = onSearch)
             }
         }
         composable<Route.Detail> {
@@ -106,7 +110,10 @@ private fun PaneNavHost(
         }
         composable<Route.Edit> { editEntry ->
             val isNew = editEntry.toRoute<Route.Edit>().placeId == 0L
+            val (picked, pickedUsed) = editEntry.pickedLocation()
             EditRoute(
+                pickedLocation = picked,
+                onPickedLocationUsed = pickedUsed,
                 onClose = { pane.popBackStack() },
                 onSaved = { id ->
                     if (isNew) {
@@ -144,6 +151,8 @@ fun TabletopHome(
         Box(Modifier.fillMaxWidth().height(8.dp).background(NyamTheme.colors.line2))
         Box(Modifier.weight(1f).fillMaxWidth()) {
             ListRoute(
+                highlight = LocalHomeHighlight.current.id,
+                onHighlightUsed = LocalHomeHighlight.current.used,
                 onOpenPlace = onOpenPlace,
                 onShare = { onOverlay(HomeOverlay.Share) },
                 onSettings = onSettings,

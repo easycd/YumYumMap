@@ -11,6 +11,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -31,6 +32,8 @@ import com.easycd.nyamnyam.feature.onboarding.SplashRoute
 import com.easycd.nyamnyam.feature.settings.PrivacyRoute
 import com.easycd.nyamnyam.feature.settings.SettingsRoute
 import com.easycd.nyamnyam.home.HomeScreen
+import com.easycd.nyamnyam.home.LocalHomeHighlight
+import com.easycd.nyamnyam.home.homeHighlight
 
 /**
  * 화면 이동은 여기 한 곳에서 한다. feature는 "상세를 열어 달라" 같은 콜백만 올린다(기술서 3장).
@@ -78,16 +81,18 @@ private fun NavGraphBuilder.startDestinations(
             navController.navigate(Route.Home) { popUpTo<Route.PermissionGuide> { inclusive = true } }
         })
     }
-    composable<Route.Home>(enterTransition = { fadeIn(tween(motion.ms(340))) }) {
-        HomeScreen(
-            onOpenPlace = { navController.navigate(Route.Detail(it.value)) },
-            onAdd = { navController.navigate(Route.Edit()) },
-            onSettings = { navController.navigate(Route.Settings) },
-            onHighlight = { id ->
-                navController.getBackStackEntry<Route.Home>().savedStateHandle[ListViewModel.HIGHLIGHT_KEY] =
-                    id.value
-            },
-        )
+    composable<Route.Home>(enterTransition = { fadeIn(tween(motion.ms(340))) }) { entry ->
+        CompositionLocalProvider(LocalHomeHighlight provides entry.homeHighlight()) {
+            HomeScreen(
+                onOpenPlace = { navController.navigate(Route.Detail(it.value)) },
+                onAdd = { navController.navigate(Route.Edit()) },
+                onSettings = { navController.navigate(Route.Settings) },
+                onHighlight = { id ->
+                    navController.getBackStackEntry<Route.Home>().savedStateHandle[ListViewModel.HIGHLIGHT_KEY] =
+                        id.value
+                },
+            )
+        }
     }
 }
 
@@ -100,7 +105,10 @@ private fun NavGraphBuilder.placeDestinations(
         enterTransition = { rise(motion) },
         popExitTransition = { sink(motion) },
     ) { entry ->
+        val (picked, pickedUsed) = entry.pickedLocation()
         EditRoute(
+            pickedLocation = picked,
+            onPickedLocationUsed = pickedUsed,
             onClose = { navController.popBackStack() },
             onSaved = { id -> afterSave(navController, entry, id) },
             onPickLocation = { category, at ->

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 import com.easycd.nyamnyam.domain.model.Place
 import com.easycd.nyamnyam.domain.port.ExternalLinks
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,9 +25,9 @@ class IntentExternalLinks
             val app =
                 Intent(
                     Intent.ACTION_VIEW,
-                    Uri.parse("naversearchapp://search?qmenu=searchresult&version=1&query=$encoded"),
+                    "naversearchapp://search?qmenu=searchresult&version=1&query=$encoded".toUri(),
                 )
-            val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://m.search.naver.com/search.naver?query=$encoded"))
+            val web = Intent(Intent.ACTION_VIEW, "https://m.search.naver.com/search.naver?query=$encoded".toUri())
             if (!start(app)) start(web)
         }
 
@@ -41,8 +42,8 @@ class IntentExternalLinks
 
         override fun openStorePage() {
             val id = context.packageName
-            if (!start(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id")))) {
-                start(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id")))
+            if (!start(Intent(Intent.ACTION_VIEW, "market://details?id=$id".toUri()))) {
+                start(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$id".toUri()))
             }
         }
 

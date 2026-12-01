@@ -41,6 +41,11 @@ sealed interface ListEvent {
 
     data object FilterCleared : ListEvent
 
+    /** 방금 저장한 맛집. 그 카드가 한 번 반짝인다. */
+    data class Highlighted(
+        val id: PlaceId,
+    ) : ListEvent
+
     /** 반짝임을 다 보여 줬다. */
     data object HighlightShown : ListEvent
 }

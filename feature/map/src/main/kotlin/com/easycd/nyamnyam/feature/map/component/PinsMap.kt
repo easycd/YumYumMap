@@ -30,6 +30,7 @@ import com.naver.maps.map.CameraPosition
 import com.naver.maps.map.CameraUpdate
 import com.naver.maps.map.compose.CameraPositionState
 import com.naver.maps.map.compose.ExperimentalNaverMapApi
+import com.naver.maps.map.compose.LocationOverlay
 import com.naver.maps.map.compose.MapProperties
 import com.naver.maps.map.compose.MapUiSettings
 import com.naver.maps.map.compose.Marker
@@ -38,6 +39,7 @@ import com.naver.maps.map.compose.NaverMap
 import com.naver.maps.map.compose.rememberCameraPositionState
 import com.naver.maps.map.overlay.OverlayImage
 import kotlinx.coroutines.flow.Flow
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** 서울시청. 저장한 맛집이 없을 때 처음 보여 주는 자리. */
@@ -65,6 +67,8 @@ fun PinsMap(
         NaverMap(
             cameraPositionState = camera,
             properties = MapProperties(isNightModeEnabled = NyamTheme.colors.isDark),
+            // 기기 언어와 상관없이 지명은 한국어로. 앱이 한국어만 쓴다.
+            locale = Locale.KOREA,
             uiSettings =
                 MapUiSettings(
                     isZoomControlEnabled = false,
@@ -73,6 +77,7 @@ fun PinsMap(
                 ),
             onMapClick = { _, _ -> onEvent(MapEvent.MapTapped) },
         ) {
+            state.me?.let { LocationOverlay(position = it.latLng()) }
             state.pins.forEach { pin ->
                 PinMarker(pin, pin.location == state.selected) { onEvent(MapEvent.PinTapped(pin)) }
             }
@@ -131,7 +136,7 @@ private fun PinPopupAnchor(
     LaunchedEffect(pin.location, popupHeight) {
         val room = with(density) { 120.dp.toPx() }
         val needed = popupHeight + room - pinTop
-        if (popupHeight > 0 && needed > 0) camera.animate(CameraUpdate.scrollBy(android.graphics.PointF(0f, -needed)))
+        if (popupHeight > 0 && needed > 0) camera.animate(CameraUpdate.scrollBy(android.graphics.PointF(0f, needed)))
     }
     val widthPx = with(density) { POPUP_WIDTH.toPx() }
     val x =

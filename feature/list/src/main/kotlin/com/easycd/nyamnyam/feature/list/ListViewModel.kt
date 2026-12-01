@@ -24,7 +24,8 @@ import javax.inject.Inject
 
 /**
  * S01 목록. 고른 지역과 음식 종류는 지도와 함께 쓰므로 [PlaceFilterHolder] 한 곳에 두고 구독한다.
- * 저장 직후에는 app이 [HIGHLIGHT_KEY]에 맛집 id를 넣어 주고, 그 카드가 한 번 반짝인다.
+ * 저장 직후에는 app이 [ListEvent.Highlighted]로 맛집 id를 알려 주고, 그 카드가 한 번 반짝인다.
+ * 화면을 돌리거나 앱이 잠시 내려가도 반짝임이 남도록 id는 저장 상태에 둔다.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -62,6 +63,7 @@ class ListViewModel
                 is ListEvent.CategoryPicked -> filter.setCategory(event.category)
                 ListEvent.SortToggled -> filter.toggleSort()
                 ListEvent.FilterCleared -> filter.clear()
+                is ListEvent.Highlighted -> savedState[HIGHLIGHT_KEY] = event.id.value
                 ListEvent.HighlightShown -> savedState[HIGHLIGHT_KEY] = NO_HIGHLIGHT
             }
         }
@@ -91,7 +93,7 @@ class ListViewModel
         }
 
         companion object {
-            /** app이 저장 직후 목록 화면의 저장 상태에 넣는 이름. */
+            /** 반짝일 맛집 id를 두는 저장 상태 이름. app도 화면 이동 기록에 같은 이름으로 넣어 넘긴다. */
             const val HIGHLIGHT_KEY = "highlight"
             private const val NO_HIGHLIGHT = 0L
         }

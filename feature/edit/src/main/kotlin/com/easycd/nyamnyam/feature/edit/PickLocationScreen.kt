@@ -25,6 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +48,7 @@ import com.naver.maps.map.compose.MapProperties
 import com.naver.maps.map.compose.MapUiSettings
 import com.naver.maps.map.compose.NaverMap
 import com.naver.maps.map.compose.rememberCameraPositionState
+import java.util.Locale
 import com.easycd.nyamnyam.core.ui.R as UiR
 
 private val SEOUL = GeoPoint(37.5666, 126.9784)
@@ -113,6 +115,7 @@ private fun CenterPinMap(
         NaverMap(
             cameraPositionState = camera,
             properties = MapProperties(isNightModeEnabled = NyamTheme.colors.isDark),
+            locale = Locale.KOREA,
             uiSettings =
                 MapUiSettings(
                     isZoomControlEnabled = false,
@@ -124,7 +127,12 @@ private fun CenterPinMap(
         Image(
             painterResource(state.category.style().pin),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.Center).offset(y = (-22).dp + lift).size(width = 44.dp, height = 52.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.Center)
+                    .offset {
+                        IntOffset(0, ((-22).dp + lift).roundToPx())
+                    }.size(width = 44.dp, height = 52.dp),
         )
     }
 }
