@@ -103,7 +103,9 @@ class CardImageFormatter
             canvas.save()
             canvas.clipPath(clip)
             canvas.drawColor(PHOTO_EMPTY)
-            place.photos.firstOrNull()?.let { decodeThumb(photos.fileOf(it.fileName)) }?.let { thumb ->
+            val thumb = place.photos.firstOrNull()?.let { decodeThumb(photos.fileOf(it.fileName)) }
+            if (thumb == null) drawPlate(canvas, target)
+            thumb?.let { thumb ->
                 val side = minOf(thumb.width, thumb.height)
                 val src =
                     Rect(
@@ -116,6 +118,19 @@ class CardImageFormatter
                 thumb.recycle()
             }
             canvas.restore()
+        }
+
+        /** 사진이 없을 때: 앱 목록과 같은 빈 접시 그림. */
+        private fun drawPlate(
+            canvas: Canvas,
+            target: RectF,
+        ) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val r = target.width() / 2
+            paint.color = PLATE
+            canvas.drawCircle(target.centerX(), target.centerY(), r * .62f, paint)
+            paint.color = PLATE_FOOD
+            canvas.drawCircle(target.centerX(), target.centerY(), r * .38f, paint)
         }
 
         private fun decodeThumb(file: File): Bitmap? {
@@ -159,5 +174,7 @@ class CardImageFormatter
             const val INK2 = 0xFF4D3F35.toInt()
             const val STAR = 0xFFD08700.toInt()
             const val PHOTO_EMPTY = 0xFFF1DEC8.toInt()
+            const val PLATE = 0xFFFCF8F2.toInt()
+            const val PLATE_FOOD = 0xFFC9A98A.toInt()
         }
     }

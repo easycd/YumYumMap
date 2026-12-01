@@ -24,6 +24,9 @@ object Dimens {
     /** 하단 탭과 추가 버튼이 가리는 높이. 목록 끝에 이만큼 비워 둔다. */
     val bottomBarSpace = 120.dp
 
+    /** 넓은 화면에서 한 줄 글과 입력 칸이 너무 길어지지 않게 하는 최대 폭. */
+    val readableMax = 560.dp
+
     val cardShape = RoundedCornerShape(cardRadius)
     val sheetShape = RoundedCornerShape(sheetRadius)
     val fieldShape = RoundedCornerShape(fieldRadius)

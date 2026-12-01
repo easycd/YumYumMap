@@ -1,7 +1,6 @@
 package com.easycd.nyamnyam.feature.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.component.CenterTopBar
 import com.easycd.nyamnyam.core.ui.component.GlassIconButton
+import com.easycd.nyamnyam.core.ui.component.readableScreen
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
 import com.easycd.nyamnyam.core.ui.theme.Dimens
@@ -44,7 +44,7 @@ private val sections =
 fun PrivacyRoute(onBack: () -> Unit) {
     Column(
         Modifier
-            .fillMaxSize()
+            .readableScreen()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()

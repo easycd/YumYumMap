@@ -87,6 +87,15 @@ class AndroidFeaturePlugin : Plugin<Project> {
                 add("implementation", libs.lib("androidx-core-ktx"))
                 add("implementation", libs.lib("androidx-activity-compose"))
                 add("testImplementation", project(":core:testing"))
+                // 화면 테스트: 상태만 넣어 그린 화면을 기기에서 눌러 본다.
+                add("androidTestImplementation", project(":core:testing"))
+                add("androidTestImplementation", libs.lib("androidx-compose-ui-test-junit4"))
+                add("androidTestImplementation", libs.lib("androidx-test-junit"))
+                add("androidTestImplementation", libs.lib("androidx-test-runner"))
+                add("debugImplementation", libs.lib("androidx-compose-ui-test-manifest"))
+            }
+            extensions.configure(LibraryExtension::class.java) {
+                defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
         }
 }

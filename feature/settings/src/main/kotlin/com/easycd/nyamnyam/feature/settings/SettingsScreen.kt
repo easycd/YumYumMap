@@ -3,7 +3,6 @@ package com.easycd.nyamnyam.feature.settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -25,6 +24,7 @@ import com.easycd.nyamnyam.core.ui.component.GlassIconButton
 import com.easycd.nyamnyam.core.ui.component.GroupLabel
 import com.easycd.nyamnyam.core.ui.component.LocalToastState
 import com.easycd.nyamnyam.core.ui.component.SegmentedControl
+import com.easycd.nyamnyam.core.ui.component.readableScreen
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
 import com.easycd.nyamnyam.core.ui.notice.NoticeDialog
 import com.easycd.nyamnyam.core.ui.theme.Dimens
@@ -97,7 +97,7 @@ fun SettingsScreen(
 ) {
     Column(
         Modifier
-            .fillMaxSize()
+            .readableScreen()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()

@@ -34,7 +34,12 @@ class ZipBackupStore
         @ApplicationContext private val context: Context,
         private val photos: PhotoFiles,
     ) : BackupStore {
-        private val json = Json { ignoreUnknownKeys = true }
+        // 기본값도 모두 적는다. 나중에 기본값이 바뀌어도 옛 백업 파일이 같은 뜻으로 읽힌다.
+        private val json =
+            Json {
+                ignoreUnknownKeys = true
+                encodeDefaults = true
+            }
 
         override suspend fun write(
             target: BackupLocation,

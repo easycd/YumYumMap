@@ -193,6 +193,20 @@ class EditViewModelTest {
         }
 
     @Test
+    @DisplayName("현재 위치 주소만 채워지고 아무것도 안 적었으면 묻지 않고 바로 닫는다")
+    fun leaveAfterAutoFillOnly() =
+        runTest {
+            val vm = viewModel()
+            vm.onEvent(EditEvent.LocationPermissionResult(granted = true))
+            vm.effects.test {
+                assertEquals(EditEffect.RequestLocationPermission, awaitItem())
+                vm.onEvent(EditEvent.CloseRequested)
+                assertEquals(EditEffect.Close, awaitItem())
+            }
+            assertEquals(null, vm.state.value.notice)
+        }
+
+    @Test
     @DisplayName("사진은 5장까지, 끌어서 순서를 바꾸면 맨 앞이 대표가 된다")
     fun photos() =
         runTest {

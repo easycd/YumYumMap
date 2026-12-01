@@ -2,7 +2,6 @@ package com.easycd.nyamnyam.feature.edit
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -24,6 +23,7 @@ import com.easycd.nyamnyam.core.ui.component.CenterTopBar
 import com.easycd.nyamnyam.core.ui.component.GlassIconButton
 import com.easycd.nyamnyam.core.ui.component.LocalToastState
 import com.easycd.nyamnyam.core.ui.component.PillButton
+import com.easycd.nyamnyam.core.ui.component.readableScreen
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
 import com.easycd.nyamnyam.core.ui.notice.NoticeDialog
 import com.easycd.nyamnyam.core.ui.permission.rememberPermissionRequester
@@ -92,7 +92,7 @@ fun EditScreen(
 ) {
     Column(
         Modifier
-            .fillMaxSize()
+            .readableScreen()
             .statusBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())

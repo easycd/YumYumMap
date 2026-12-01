@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
@@ -98,7 +100,7 @@ fun PillButton(
                 .then(if (style == PillStyle.Ghost) Modifier.border(1.dp, c.line2, Dimens.pill) else Modifier)
                 .then(if (style == PillStyle.Accent) Modifier.accentShine() else Modifier)
                 .clickable(interaction, null, enabled = enabled, role = Role.Button, onClick = onClick)
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -106,9 +108,20 @@ fun PillButton(
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
             Box(Modifier.size(8.dp))
         }
-        Text(text, style = NyamTheme.type.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // 좁은 화면(플립, 큰 글씨 설정)에서도 글자가 잘리지 않게 칸에 맞춰 조금씩 줄인다.
+        val style = NyamTheme.type.button
+        Text(
+            text,
+            style = style,
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = MIN_LABEL_SIZE, maxFontSize = style.fontSize),
+        )
     }
 }
+
+private val MIN_LABEL_SIZE = 11.sp
 
 /** 강조색 버튼 아래로 번지는 빛. */
 private fun Modifier.accentGlow(color: Color) = shadow(12.dp, Dimens.pill, ambientColor = color, spotColor = color)

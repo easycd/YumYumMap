@@ -29,8 +29,22 @@ android {
         buildConfigField("boolean", "HAS_MAP_KEY", naverMapClientId.isNotBlank().toString())
     }
 
+    // 출시용 서명 키도 저장소에 올리지 않는다. local.properties(또는 환경 변수)에 네 값이 다 있을 때만 서명한다.
+    val releaseKey =
+        listOf("RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
+            .associateWith { localProperties.getProperty(it) ?: System.getenv(it) }
+    if (releaseKey.values.all { !it.isNullOrBlank() }) {
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(releaseKey.getValue("RELEASE_STORE_FILE")!!)
+            storePassword = releaseKey.getValue("RELEASE_STORE_PASSWORD")
+            keyAlias = releaseKey.getValue("RELEASE_KEY_ALIAS")
+            keyPassword = releaseKey.getValue("RELEASE_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,6 +26,12 @@ import com.easycd.nyamnyam.core.ui.category.style
 import com.easycd.nyamnyam.core.ui.theme.Dimens
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.Category
+
+/**
+ * 화면 전체를 쓰되 내용은 가운데 [Dimens.readableMax] 폭까지만 넓힌다.
+ * 폰에서는 그대로 꽉 차고, 펼친 폴드에서 혼자 뜨는 화면(설정, 권한 안내 등)이 옆으로 늘어지지 않는다.
+ */
+fun Modifier.readableScreen(): Modifier = fillMaxSize().wrapContentWidth().widthIn(max = Dimens.readableMax)
 
 /** 가운데 제목과 왼쪽 버튼이 있는 윗줄. 예: 맛집 추가, 설정, 개인정보 처리방침 */
 @Composable

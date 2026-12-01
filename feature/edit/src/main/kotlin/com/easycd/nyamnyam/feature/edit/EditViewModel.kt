@@ -130,7 +130,7 @@ class EditViewModel
                     val result = resolveCurrentAddress()
                     mutable.update { it.copy(finding = false) }
                     when (result) {
-                        is Outcome.Ok -> applyResolved(result.value)
+                        is Outcome.Ok -> autoFilled(result.value)
                         is Outcome.Fail -> showNotice(locateFailure(result.error))
                     }
                 }
@@ -141,6 +141,16 @@ class EditViewModel
                 is AppError.PermissionDenied -> Notice.PermissionDenied(AppPermission.LOCATION)
                 else -> Notice.AddressManual
             }
+
+        /**
+         * 새 맛집을 아무것도 안 적은 채로 현재 위치 주소만 채웠다면, 그건 사용자가 적은 내용이 아니다.
+         * 그대로 닫을 때 '나갈까요?'를 묻지 않도록 비교 기준도 함께 옮긴다.
+         */
+        private fun autoFilled(resolved: ResolvedAddress) {
+            val untouched = original.isNew && mutable.value.draft == original
+            applyResolved(resolved)
+            if (untouched) original = mutable.value.draft
+        }
 
         private fun applyResolved(resolved: ResolvedAddress) {
             edit { copy(address = resolved.address, region = resolved.region, location = resolved.location) }
