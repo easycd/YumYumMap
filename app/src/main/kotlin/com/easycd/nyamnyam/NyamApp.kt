@@ -2,6 +2,8 @@ package com.easycd.nyamnyam
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -10,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
+import androidx.window.core.layout.WindowSizeClass
 import com.easycd.nyamnyam.core.ui.component.LocalPhotoResolver
 import com.easycd.nyamnyam.core.ui.component.LocalToastState
 import com.easycd.nyamnyam.core.ui.component.ToastHost
@@ -44,7 +47,14 @@ fun NyamApp(
     ) {
         AppBackground {
             NyamNavHost(navController, start, Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { ToastHost(toast) }
+            // 폴드를 펼쳤을 때는 알림이 접히는 선에 걸치지 않게 오른쪽 칸 가운데에 띄운다.
+            val wide =
+                currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(
+                    WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
+                )
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+                ToastHost(toast, Modifier.fillMaxWidth(if (wide) .5f else 1f))
+            }
         }
     }
 }

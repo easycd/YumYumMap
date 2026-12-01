@@ -83,6 +83,10 @@ private fun NavGraphBuilder.startDestinations(
             onOpenPlace = { navController.navigate(Route.Detail(it.value)) },
             onAdd = { navController.navigate(Route.Edit()) },
             onSettings = { navController.navigate(Route.Settings) },
+            onHighlight = { id ->
+                navController.getBackStackEntry<Route.Home>().savedStateHandle[ListViewModel.HIGHLIGHT_KEY] =
+                    id.value
+            },
         )
     }
 }

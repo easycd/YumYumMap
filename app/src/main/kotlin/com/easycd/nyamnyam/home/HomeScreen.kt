@@ -9,14 +9,17 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.window.core.layout.WindowSizeClass
 import com.easycd.nyamnyam.core.ui.glass.LocalGlassBlur
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
 import com.easycd.nyamnyam.domain.model.PlaceId
@@ -33,21 +36,66 @@ enum class HomeOverlay { Share, Search }
 /**
  * S01 목록과 S04 지도. 하단 탭으로 둘을 바꾸고, 추가 버튼은 두 탭 어디서든 보인다.
  * 보내기(S05)는 아래에서, 찾기(S08)는 위에서 겹쳐 뜬다.
+ * 화면 배치는 기기 이름이 아니라 창 크기와 접힌 상태로 정한다(기술서 10장).
+ * - 폭 600dp 이상(폴드 펼침): 왼쪽 목록, 오른쪽 지도·상세·추가 ([WideHome])
+ * - 플립 반 접힘: 위에 지도, 아래에 목록과 버튼 ([TabletopHome])
  */
 @Composable
 fun HomeScreen(
     onOpenPlace: (PlaceId) -> Unit,
     onAdd: () -> Unit,
     onSettings: () -> Unit,
+    onHighlight: (PlaceId) -> Unit,
 ) {
-    var tab by rememberSaveable { mutableStateOf(HomeTab.List) }
     var overlay by rememberSaveable { mutableStateOf<HomeOverlay?>(null) }
     BackHandler(enabled = overlay != null) { overlay = null }
-    BackHandler(enabled = overlay == null && tab == HomeTab.Map) { tab = HomeTab.List }
+    val info = currentWindowAdaptiveInfo()
+    val wide = info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    var openInPane by remember { mutableStateOf<(PlaceId) -> Unit>({}) }
+    Box(Modifier.fillMaxSize()) {
+        when {
+            wide -> WideHome(onSettings, onHighlight, onOverlay = { overlay = it }, onPaneReady = { openInPane = it })
+            info.windowPosture.isTabletop -> TabletopHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
+            else -> PhoneHome(onOpenPlace, onAdd, onSettings, onOverlay = { overlay = it })
+        }
+        HomeOverlays(overlay, onOverlay = { overlay = it }, onOpenPlace = if (wide) openInPane else onOpenPlace)
+    }
+}
 
+/** 일반 폰, 폴드 접힘, 플립 펼침: 한 칸. */
+@Composable
+private fun PhoneHome(
+    onOpenPlace: (PlaceId) -> Unit,
+    onAdd: () -> Unit,
+    onSettings: () -> Unit,
+    onOverlay: (HomeOverlay?) -> Unit,
+) {
+    var tab by rememberSaveable { mutableStateOf(HomeTab.List) }
+    BackHandler(enabled = tab == HomeTab.Map) { tab = HomeTab.List }
     // 지도는 화면 그림을 흐림 효과가 읽을 수 없어서, 지도 위 유리는 흐림 없이 진한 유리색으로 그린다.
     CompositionLocalProvider(LocalGlassBlur provides (tab == HomeTab.List)) {
-        HomeContent(tab, onTab = { tab = it }, overlay, onOverlay = { overlay = it }, onOpenPlace, onAdd, onSettings)
+        HomeContent(tab, onTab = { tab = it }, onOverlay, onOpenPlace, onAdd, onSettings)
+    }
+}
+
+/** 보내기 시트와 찾기 판. 어느 배치에서든 화면 위에 겹친다. */
+@Composable
+private fun HomeOverlays(
+    overlay: HomeOverlay?,
+    onOverlay: (HomeOverlay?) -> Unit,
+    onOpenPlace: (PlaceId) -> Unit,
+) {
+    when (overlay) {
+        HomeOverlay.Share -> ShareSheet(onDismiss = { onOverlay(null) })
+        HomeOverlay.Search ->
+            SearchPanel(
+                onDismiss = { onOverlay(null) },
+                onOpenPlace = {
+                    onOverlay(null)
+                    onOpenPlace(it)
+                },
+            )
+        null -> Unit
     }
 }
 
@@ -55,7 +103,6 @@ fun HomeScreen(
 private fun HomeContent(
     tab: HomeTab,
     onTab: (HomeTab) -> Unit,
-    overlay: HomeOverlay?,
     onOverlay: (HomeOverlay?) -> Unit,
     onOpenPlace: (PlaceId) -> Unit,
     onAdd: () -> Unit,
@@ -89,17 +136,5 @@ private fun HomeContent(
             onAdd = onAdd,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
-        when (overlay) {
-            HomeOverlay.Share -> ShareSheet(onDismiss = { onOverlay(null) })
-            HomeOverlay.Search ->
-                SearchPanel(
-                    onDismiss = { onOverlay(null) },
-                    onOpenPlace = {
-                        onOverlay(null)
-                        onOpenPlace(it)
-                    },
-                )
-            null -> Unit
-        }
     }
 }

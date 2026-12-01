@@ -88,7 +88,7 @@ fun MapScreen(
             RegionChips(state.regionChips, state.filter.region, { onEvent(MapEvent.RegionPicked(it)) }, onSearch)
             state.filter.category?.let { CategoryOnlyChip(it, onClear = { onEvent(MapEvent.CategoryCleared) }) }
         }
-        if (!state.loading && state.pins.isEmpty()) {
+        if (LocalMapAvailable.current && !state.loading && state.pins.isEmpty()) {
             GlassSurface(
                 Modifier.align(Alignment.Center),
                 shape = Dimens.pill,

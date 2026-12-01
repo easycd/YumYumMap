@@ -30,6 +30,10 @@ object Route {
         val at: String = "",
     )
 
+    /** 폴드를 펼쳤을 때 오른쪽 칸의 처음 화면(지도). */
+    @Serializable
+    data object PaneMap
+
     /** S03 */
     @Serializable
     data class Detail(

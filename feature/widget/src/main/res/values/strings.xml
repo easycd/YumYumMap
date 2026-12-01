@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S07 위젯 -->
+    <string name="widget_title">맛집 추가</string>
+    <string name="widget_subtitle">지금 있는 곳을 바로 저장</string>
+    <string name="widget_wide_label">냠냠지도 맛집 추가 (4×1)</string>
+    <string name="widget_small_label">냠냠지도 맛집 추가 (1×1)</string>
+    <string name="widget_wide_description">누르면 추가 화면이 열리고 현재 위치 주소가 채워져요</string>
+</resources>
