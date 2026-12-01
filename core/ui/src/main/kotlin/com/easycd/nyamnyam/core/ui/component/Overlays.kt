@@ -67,8 +67,8 @@ fun BottomSheetOverlay(
         GlassSurface(
             modifier =
                 Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
+                    .align(Alignment.BottomEnd)
+                    .paneWidth()
                     .navigationBarsPadding()
                     .padding(8.dp)
                     .heightIn(max = maxHeight)
@@ -115,7 +115,8 @@ fun TopDropOverlay(
         GlassSurface(
             modifier =
                 Modifier
-                    .fillMaxWidth()
+                    .align(Alignment.TopEnd)
+                    .paneWidth()
                     .statusBarsPadding()
                     .padding(8.dp)
                     .heightIn(max = windowHeight() * .84f)
@@ -131,6 +132,22 @@ fun TopDropOverlay(
         }
     }
 }
+
+/**
+ * 판의 폭. 넓은 창(펼친 폴드 등)에서는 접히는 선에 걸치지 않게 오른쪽 칸만 쓴다(알림과 같은 규칙).
+ */
+@Composable
+private fun Modifier.paneWidth(): Modifier {
+    val wide =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        } >= WIDE_WINDOW
+    return fillMaxWidth(if (wide) .5f else 1f)
+}
+
+/** 이 폭부터 화면을 두 칸으로 나눈다(Material 창 크기 '중간'의 시작). */
+private val WIDE_WINDOW = 600.dp
 
 /** 지금 창의 높이. 접는 폰이나 화면 나누기에서도 실제 창 크기를 따른다. */
 @Composable
