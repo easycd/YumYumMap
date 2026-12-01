@@ -9,6 +9,11 @@ import com.easycd.nyamnyam.domain.model.Rating
 import com.easycd.nyamnyam.domain.model.Region
 import com.easycd.nyamnyam.domain.model.RegionFilter
 import com.easycd.nyamnyam.domain.model.RegionParser
+import com.easycd.nyamnyam.testing.BUSAN
+import com.easycd.nyamnyam.testing.MAPO_SEOGYO
+import com.easycd.nyamnyam.testing.MAPO_YEONNAM
+import com.easycd.nyamnyam.testing.SEONGDONG
+import com.easycd.nyamnyam.testing.place
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -104,5 +109,16 @@ class ModelTest {
     fun case12() {
         assertEquals(Category.ETC, Category.fromKey("japanese"))
         assertEquals(Category.KOREAN, Category.fromKey("korean"))
+    }
+
+    @Test
+    @DisplayName("시·도의 긴 이름과 나라 이름을 짧게 맞춘다")
+    fun case13() {
+        assertEquals(Region("서울", "마포구", "연남동"), RegionParser.parse("대한민국 서울특별시 마포구 연남동 239-10"))
+        assertEquals(Region("경기", "성남시 분당구", "삼평동"), RegionParser.parse("경기도 성남시 분당구 삼평동 681"))
+        assertEquals(Region("제주", "제주시", "삼도이동"), RegionParser.parse("제주특별자치도 제주시 삼도이동 1"))
+        assertEquals("서울 마포구 동교로38길 12", RegionParser.normalizeAddress("대한민국 서울특별시 마포구 동교로38길 12"))
+        assertEquals("부산", RegionParser.normalizeSido("부산광역시"))
+        assertEquals("서울", RegionParser.normalizeSido("서울"))
     }
 }

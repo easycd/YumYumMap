@@ -1,0 +1,130 @@
+package com.easycd.nyamnyam.core.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+
+/** 화면설계서 '스타일'의 색. 화이트와 블랙 두 벌이 있고 화면은 이름으로만 쓴다. */
+@Immutable
+data class NyamColors(
+    val isDark: Boolean,
+    val bg: Color,
+    val ink: Color,
+    val ink2: Color,
+    val ink3: Color,
+    val line: Color,
+    val line2: Color,
+    val accent: Color,
+    val accentInk: Color,
+    val star: Color,
+    val good: Color,
+    val bad: Color,
+    val mark: Color,
+    val markInk: Color,
+    val glass: Color,
+    val glassStrong: Color,
+    /** Android 10, 11처럼 실시간 흐림이 없을 때 유리 대신 쓰는 진한 색. */
+    val glassOpaque: Color,
+    val glassEdge: Color,
+    val glassHighlight: Color,
+    val glassShadow: Color,
+    val rim: Color,
+    val scrim: Color,
+    val sheenStart: Color,
+    val sheenMid: Color,
+    val sheenEnd: Color,
+    val iridescence: List<Color>,
+    val wall: List<Color>,
+    val blobs: List<Color>,
+    val mapLand: Color,
+    val plate: Color,
+    val plateRim: Color,
+)
+
+private fun rgba(
+    r: Int,
+    g: Int,
+    b: Int,
+    a: Float,
+) = Color(r, g, b, (a * 255).toInt())
+
+val LightColors =
+    NyamColors(
+        isDark = false,
+        bg = Color(0xFFF8F2E9),
+        ink = Color(0xFF2A1C12),
+        ink2 = Color(0xFF4D3F35),
+        ink3 = Color(0xFF5F5046),
+        line = rgba(42, 28, 18, .1f),
+        line2 = rgba(42, 28, 18, .22f),
+        accent = Color(0xFFC2410C),
+        accentInk = Color(0xFFFFFFFF),
+        star = Color(0xFFD08700),
+        good = Color(0xFF2F7D4F),
+        bad = Color(0xFFB3261E),
+        mark = Color(0xFF1668E3),
+        markInk = Color(0xFFFFFFFF),
+        glass = rgba(255, 255, 255, .44f),
+        glassStrong = rgba(255, 250, 244, .8f),
+        glassOpaque = rgba(255, 255, 255, .8f),
+        glassEdge = rgba(255, 255, 255, .9f),
+        glassHighlight = rgba(255, 255, 255, .95f),
+        glassShadow = rgba(74, 44, 20, .22f),
+        rim = rgba(42, 28, 18, .1f),
+        scrim = rgba(42, 28, 18, .34f),
+        sheenStart = rgba(255, 255, 255, .6f),
+        sheenMid = rgba(255, 255, 255, .06f),
+        sheenEnd = rgba(255, 255, 255, .22f),
+        iridescence =
+            listOf(
+                rgba(255, 255, 255, .95f),
+                rgba(251, 146, 60, .55f),
+                rgba(253, 224, 130, .65f),
+                rgba(255, 255, 255, .9f),
+            ),
+        wall = listOf(Color(0xFFFFD2A6), Color(0xFFFFB98E), Color(0xFFF6A583), Color(0xFFF8C97C)),
+        blobs = listOf(Color(0xFFFDC9A0), Color(0xFFFDE9A8), Color(0xFFF9C4B4), Color(0xFFD8E6BF)),
+        mapLand = Color(0xFFEFE8DA),
+        plate = Color(0xFFFDFCF8),
+        plateRim = Color(0xFFE6E2D9),
+    )
+
+val DarkColors =
+    NyamColors(
+        isDark = true,
+        bg = Color(0xFF0A0706),
+        ink = Color(0xFFFAF4EC),
+        ink2 = Color(0xFFD6C9BC),
+        ink3 = Color(0xFFAD9E90),
+        line = rgba(255, 244, 230, .11f),
+        line2 = rgba(255, 244, 230, .24f),
+        accent = Color(0xFFFB923C),
+        accentInk = Color(0xFF2B1000),
+        star = Color(0xFFFBBF24),
+        good = Color(0xFF6FD39A),
+        bad = Color(0xFFFCA5A5),
+        mark = Color(0xFF5AA2FF),
+        markInk = Color(0xFF04142E),
+        glass = rgba(255, 236, 214, .1f),
+        glassStrong = rgba(52, 39, 30, .76f),
+        glassOpaque = rgba(52, 39, 30, .7f),
+        glassEdge = rgba(255, 240, 220, .14f),
+        glassHighlight = rgba(255, 240, 220, .26f),
+        glassShadow = rgba(0, 0, 0, .7f),
+        rim = rgba(255, 240, 220, .06f),
+        scrim = rgba(0, 0, 0, .55f),
+        sheenStart = rgba(255, 240, 220, .2f),
+        sheenMid = rgba(255, 240, 220, 0f),
+        sheenEnd = rgba(255, 240, 220, .07f),
+        iridescence =
+            listOf(
+                rgba(255, 255, 255, .5f),
+                rgba(251, 146, 60, .42f),
+                rgba(250, 204, 21, .32f),
+                rgba(255, 255, 255, .3f),
+            ),
+        wall = listOf(Color(0xFF6A3212), Color(0xFF351609), Color(0xFF0D0705), Color(0xFF2B1C08)),
+        blobs = listOf(Color(0xFF7C2D12), Color(0xFF6B4A0F), Color(0xFF5A1E16), Color(0xFF2C3D22)),
+        mapLand = Color(0xFF171310),
+        plate = Color(0xFF2B231D),
+        plateRim = Color(0xFF3A3029),
+    )

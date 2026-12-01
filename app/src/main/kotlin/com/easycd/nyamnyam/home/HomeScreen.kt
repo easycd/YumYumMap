@@ -1,0 +1,87 @@
+package com.easycd.nyamnyam.home
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.easycd.nyamnyam.core.ui.theme.NyamTheme
+import com.easycd.nyamnyam.domain.model.PlaceId
+import com.easycd.nyamnyam.feature.list.ListRoute
+import com.easycd.nyamnyam.feature.map.MapRoute
+import com.easycd.nyamnyam.feature.search.SearchPanel
+import com.easycd.nyamnyam.feature.share.ShareSheet
+
+enum class HomeTab { List, Map }
+
+/** 목록 위에 겹쳐 뜨는 것. 유리 흐림이 이어지도록 창을 따로 만들지 않고 같은 화면에 겹친다. */
+enum class HomeOverlay { Share, Search }
+
+/**
+ * S01 목록과 S04 지도. 하단 탭으로 둘을 바꾸고, 추가 버튼은 두 탭 어디서든 보인다.
+ * 보내기(S05)는 아래에서, 찾기(S08)는 위에서 겹쳐 뜬다.
+ */
+@Composable
+fun HomeScreen(
+    onOpenPlace: (PlaceId) -> Unit,
+    onAdd: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    var tab by rememberSaveable { mutableStateOf(HomeTab.List) }
+    var overlay by rememberSaveable { mutableStateOf<HomeOverlay?>(null) }
+    val motion = NyamTheme.motion
+    BackHandler(enabled = overlay != null) { overlay = null }
+    BackHandler(enabled = overlay == null && tab == HomeTab.Map) { tab = HomeTab.List }
+
+    Box(Modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = tab,
+            transitionSpec = {
+                (fadeIn(tween(motion.ms(340))) + scaleIn(tween(motion.ms(340)), initialScale = .97f))
+                    .togetherWith(fadeOut(tween(motion.ms(200))))
+            },
+            label = "tab",
+        ) { current ->
+            when (current) {
+                HomeTab.List ->
+                    ListRoute(
+                        onOpenPlace = onOpenPlace,
+                        onShare = { overlay = HomeOverlay.Share },
+                        onSettings = onSettings,
+                        onSearch = { overlay = HomeOverlay.Search },
+                        onAdd = onAdd,
+                    )
+                HomeTab.Map -> MapRoute(onOpenPlace = onOpenPlace, onSearch = { overlay = HomeOverlay.Search })
+            }
+        }
+        HomeBottomBar(
+            tab = tab,
+            onTab = { tab = it },
+            onAdd = onAdd,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+        when (overlay) {
+            HomeOverlay.Share -> ShareSheet(onDismiss = { overlay = null })
+            HomeOverlay.Search ->
+                SearchPanel(
+                    onDismiss = { overlay = null },
+                    onOpenPlace = {
+                        overlay = null
+                        onOpenPlace(it)
+                    },
+                )
+            null -> Unit
+        }
+    }
+}

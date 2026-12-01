@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 
 /** 설계 원칙을 테스트로 지킨다. 어기면 빌드가 실패한다. */
 class ArchitectureTest {
-    private val production = Konsist.scopeFromProduction()
+    private val production = Konsist.scopeFromProduction(moduleName = "core/domain")
 
     @Test
     @DisplayName("도메인은 Android와 데이터 라이브러리를 모른다")

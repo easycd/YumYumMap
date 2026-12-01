@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지도 핀 기타: 덮개 접시. 32x38dp, 아래 뾰족한 끝이 가게 위치. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="38dp"
+    android:viewportWidth="32"
+    android:viewportHeight="38">
+    <path
+        android:fillColor="#FF6B5B4E"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M10.2,27.2A13.5,13.5 0,1 1,21.8 27.2L16,36Z" />
+    <group
+        android:translateX="6"
+        android:translateY="5"
+        android:scaleX="0.8333"
+        android:scaleY="0.8333">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M5.5 17a6.5 6.5 0 0 1 13 0Z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M3.5 17.5h17M12 9.5V7.6" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M10.9,6.4a1.1,1.1 0 1,0 2.2,0a1.1,1.1 0 1,0 -2.2,0" />
+    </group>
+</vector>

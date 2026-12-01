@@ -20,5 +20,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      # 형식 검사, 구조 규칙 검사, 단위 테스트
-      - run: ./gradlew ktlintCheck test --console=plain
+      # 형식 검사, 구조 규칙 검사, 단위 테스트, 디버그 빌드
+      - run: ./gradlew ktlintCheck test assembleDebug --console=plain
+        env:
+          NAVER_MAP_CLIENT_ID: ${{ secrets.NAVER_MAP_CLIENT_ID }}

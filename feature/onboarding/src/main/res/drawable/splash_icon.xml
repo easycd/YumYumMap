@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시작 화면의 앱 아이콘(시안 01 수저 핀). 모서리는 화면에서 둥글게 자른다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="21.6"
+                android:startY="0"
+                android:endX="86.4"
+                android:endY="108"
+                android:startColor="#FFF26B1D"
+                android:endColor="#FFC2410C" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42.579,69.462A27,27 0,1 1,65.421 69.462L54,89.55Z" />
+    <group
+        android:translateX="37"
+        android:translateY="28"
+        android:scaleX="1.41667"
+        android:scaleY="1.41667">
+        <path
+            android:fillColor="#FFC2410C"
+            android:strokeColor="#FFC2410C"
+            android:strokeWidth="2"
+            android:pathData="M5.1,7.6a2.9,4 0 1,0 5.8,0a2.9,4 0 1,0 -5.8,0" />
+        <path
+            android:strokeColor="#FFC2410C"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M8,11.6v9M14.4,3.4l0.5,17.2M18.4,3.4l-0.9,17.2" />
+    </group>
+</vector>

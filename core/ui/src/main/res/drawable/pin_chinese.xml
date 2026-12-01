@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지도 핀 중식: 젓가락 꽂힌 그릇. 32x38dp, 아래 뾰족한 끝이 가게 위치. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="38dp"
+    android:viewportWidth="32"
+    android:viewportHeight="38">
+    <path
+        android:fillColor="#FFB4232A"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M10.2,27.2A13.5,13.5 0,1 1,21.8 27.2L16,36Z" />
+    <group
+        android:translateX="6"
+        android:translateY="5"
+        android:scaleX="0.8333"
+        android:scaleY="0.8333">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M4.5 13h15a7.5 7.5 0 0 1-15 0Z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M9.5 21h5M10 10 15 2.8M13.5 10 18.5 3.8" />
+    </group>
+</vector>

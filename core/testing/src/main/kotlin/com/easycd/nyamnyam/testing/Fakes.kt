@@ -1,4 +1,4 @@
-package com.easycd.nyamnyam.domain
+package com.easycd.nyamnyam.testing
 
 import com.easycd.nyamnyam.domain.common.AppError
 import com.easycd.nyamnyam.domain.common.Outcome

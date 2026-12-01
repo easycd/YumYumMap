@@ -1,0 +1,145 @@
+package com.easycd.nyamnyam.core.ui.component
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.easycd.nyamnyam.core.ui.glass.GlassSurface
+import com.easycd.nyamnyam.core.ui.theme.Dimens
+import com.easycd.nyamnyam.core.ui.theme.NyamTheme
+
+/** 지역 칩처럼 하나를 고르는 칩. 고른 칩은 글자색과 바탕색이 뒤집힌다. */
+@Composable
+fun NyamChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = NyamTheme.colors
+    val motion = NyamTheme.motion
+    val bg by animateColorAsState(
+        if (selected) c.ink else c.ink.copy(alpha = 0f),
+        tween(motion.ms(300)),
+        label = "chipBg",
+    )
+    val fg by animateColorAsState(if (selected) c.bg else c.ink, tween(motion.ms(300)), label = "chipFg")
+    val interaction = remember { MutableInteractionSource() }
+    GlassSurface(
+        modifier = modifier.height(Dimens.chipHeight).pressScale(interaction, .93f),
+        shape = Dimens.pill,
+        elevation = 4.dp,
+        role = null,
+    ) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .background(bg)
+                .selectable(selected, interaction, null, role = Role.RadioButton, onClick = onClick)
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text, style = NyamTheme.type.label, color = fg, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * 여러 개 중 하나를 고르는 유리 막대. 고른 칸으로 유리 알약이 미끄러져 간다.
+ * 예: 음식 종류, 주차, 화면 모드, 찾는 방법
+ */
+@Composable
+fun <T> SegmentedControl(
+    options: List<T>,
+    selected: T?,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = NyamTheme.colors
+    val motion = NyamTheme.motion
+    val index = options.indexOf(selected)
+    GlassSurface(
+        modifier = modifier.fillMaxWidth().height(Dimens.touch),
+        shape = Dimens.pill,
+        elevation = 4.dp,
+        role = null,
+    ) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
+            val cell = maxWidth / options.size
+            val x by animateDpAsState(
+                cell * index.coerceAtLeast(0),
+                tween(motion.ms(motion.tabSlide), easing = motion.spring),
+                label = "seg",
+            )
+            if (index >= 0) {
+                Box(
+                    Modifier
+                        .offset(x = x)
+                        .width(cell)
+                        .fillMaxHeight()
+                        .shadow(4.dp, Dimens.pill, ambientColor = c.glassShadow, spotColor = c.glassShadow)
+                        .clip(Dimens.pill)
+                        .background(c.glassStrong),
+                )
+            }
+            Row(Modifier.fillMaxSize().selectableGroup()) {
+                options.forEachIndexed { i, option ->
+                    SegmentCell(label(option), on = i == index, onClick = { onSelect(option) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.SegmentCell(
+    text: String,
+    on: Boolean,
+    onClick: () -> Unit,
+) {
+    val c = NyamTheme.colors
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .clip(Dimens.pill)
+            .selectable(on, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            style = NyamTheme.type.label.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold),
+            color = if (on) c.ink else c.ink2,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}

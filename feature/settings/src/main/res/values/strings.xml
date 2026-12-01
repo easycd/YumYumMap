@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S06 설정 -->
+    <string name="settings_title">설정</string>
+    <string name="settings_theme">화면 모드</string>
+    <string name="settings_theme_system">시스템</string>
+    <string name="settings_theme_light">화이트</string>
+    <string name="settings_theme_dark">블랙</string>
+    <string name="settings_backup">백업</string>
+    <string name="settings_backup_create">백업 파일 만들기</string>
+    <string name="settings_backup_create_hint">맛집 %1$d곳과 사진을 파일 하나에 담아요</string>
+    <string name="settings_backup_create_busy">파일에 담는 중이에요</string>
+    <string name="settings_backup_create_done">%1$s 저장했어요</string>
+    <string name="settings_backup_restore">백업 파일 불러오기</string>
+    <string name="settings_backup_restore_hint">지금 목록에 합치거나 통째로 바꿔요</string>
+    <string name="settings_backup_restore_busy">불러오는 중이에요</string>
+    <string name="settings_last_backup">마지막 백업 %1$s</string>
+    <string name="settings_about">앱 정보</string>
+    <string name="settings_privacy">개인정보 처리방침</string>
+    <string name="settings_version">버전</string>
+    <string name="settings_backup_file_name">냠냠지도_백업_%1$s.nyam</string>
+    <string name="toast_backup_created">백업 파일을 만들었어요</string>
+    <string name="toast_restore_added">%1$d곳을 더했어요</string>
+    <string name="toast_restore_nothing">새로 더할 맛집이 없어요</string>
+    <string name="toast_restore_replaced">%1$d곳을 불러왔어요</string>
+
+    <!-- S11 개인정보 처리방침. 보호책임자와 시행일은 출시 전에 채운다. -->
+    <string name="privacy_title">개인정보 처리방침</string>
+    <string name="privacy_h1">1. 처리하는 개인정보</string>
+    <string name="privacy_p1">냠냠지도는 회원가입과 로그인이 없으며, 이용자의 개인정보를 운영자의 서버로 수집하거나 전송하지 않습니다. 앱이 다루는 정보는 다음과 같고, 모두 이용자의 기기 안에만 저장됩니다.\n· 위치 정보: 현재 위치 좌표와 주소\n· 사진: 이용자가 촬영하거나 앨범에서 고른 사진\n· 이용자가 입력한 내용: 가게 이름, 주소, 음식 종류, 별점, 주차 여부, 메모</string>
+    <string name="privacy_h2">2. 처리 목적</string>
+    <string name="privacy_p2">· 위치 정보: 맛집을 추가할 때 주소를 자동으로 입력하고, 지도에 내 위치와 맛집 위치를 표시합니다.\n· 사진과 입력한 내용: 맛집 기록을 저장하고 보여 주며, 이용자가 고른 목록을 공유합니다.</string>
+    <string name="privacy_h3">3. 보유 기간과 파기</string>
+    <string name="privacy_p3">정보는 이용자가 맛집을 지우거나 앱을 삭제할 때까지 기기에 보관되며, 지우면 바로 파기됩니다. 이용자가 만든 백업 파일은 이용자가 직접 보관하고 삭제합니다.</string>
+    <string name="privacy_h4">4. 제3자 제공</string>
+    <string name="privacy_p4">운영자는 이용자의 정보를 제3자에게 제공하지 않습니다. 이용자가 카카오톡 보내기나 글로 복사를 직접 실행한 경우에만, 이용자가 고른 맛집 목록이 이용자가 정한 상대에게 전달됩니다.</string>
+    <string name="privacy_h5">5. 외부 서비스 이용</string>
+    <string name="privacy_p5">앱은 아래 외부 서비스를 사용하며, 이 과정에서 해당 사업자에게 정보가 전달될 수 있습니다.\n· 네이버 지도(네이버클라우드 주식회사): 지도 표시와 좌표·주소 변환을 위해 위치 좌표가 전송됩니다.\n· 카카오톡 공유(주식회사 카카오): 이용자가 보내기를 실행하면 고른 목록이 전달됩니다.\n각 서비스의 개인정보 처리는 해당 사업자의 처리방침을 따릅니다.</string>
+    <string name="privacy_h6">6. 접근 권한</string>
+    <string name="privacy_p6">위치, 카메라, 사진 권한은 모두 선택 권한입니다. 허용하지 않아도 앱을 이용할 수 있으며, 기기 설정에서 언제든 철회할 수 있습니다.</string>
+    <string name="privacy_h7">7. 이용자의 권리</string>
+    <string name="privacy_p7">이용자는 앱 안에서 저장한 정보를 언제든 열람, 수정, 삭제할 수 있습니다. 앱을 삭제하면 기기에 저장된 모든 정보가 함께 삭제됩니다.</string>
+    <string name="privacy_h8">8. 아동의 개인정보</string>
+    <string name="privacy_p8">앱은 만 14세 미만 아동의 개인정보를 따로 수집하지 않습니다.</string>
+    <string name="privacy_h9">9. 안전성 확보 조치</string>
+    <string name="privacy_p9">정보는 다른 앱이 접근할 수 없는 앱 전용 저장 공간에 보관합니다.</string>
+    <string name="privacy_h10">10. 개인정보 보호책임자</string>
+    <string name="privacy_p10">이름: (출시 전 기입)\n이메일: (출시 전 기입)\n개인정보와 관련한 문의는 위 연락처로 보내 주시기 바랍니다.</string>
+    <string name="privacy_h11">11. 처리방침의 변경</string>
+    <string name="privacy_p11">이 처리방침이 바뀌면 앱 업데이트 안내와 이 화면으로 알립니다.\n시행일: (출시일 기입)</string>
+</resources>

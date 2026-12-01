@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지도 핀 양식: 포크와 나이프. 32x38dp, 아래 뾰족한 끝이 가게 위치. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="38dp"
+    android:viewportWidth="32"
+    android:viewportHeight="38">
+    <path
+        android:fillColor="#FF1F6F8B"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M10.2,27.2A13.5,13.5 0,1 1,21.8 27.2L16,36Z" />
+    <group
+        android:translateX="6"
+        android:translateY="5"
+        android:scaleX="0.8333"
+        android:scaleY="0.8333">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M6.5 3.5V9a2.5 2.5 0 0 0 5 0V3.5M9 3.5v17" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M17.5 3.5c-2.3 2-3.2 5-3.2 9h3.2Z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M17.5 12.5v8" />
+    </group>
+</vector>

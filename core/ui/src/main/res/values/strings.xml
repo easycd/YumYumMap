@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 여러 화면이 함께 쓰는 문구. 화면설계서 문구 그대로. -->
+<resources>
+    <string name="app_name_label">냠냠지도</string>
+
+    <!-- 음식 종류 -->
+    <string name="cat_all">전체</string>
+    <string name="cat_korean">한식</string>
+    <string name="cat_western">양식</string>
+    <string name="cat_chinese">중식</string>
+    <string name="cat_etc">기타</string>
+
+    <!-- 주차 -->
+    <string name="parking_available">주차 가능</string>
+    <string name="parking_unavailable">주차 불가</string>
+    <string name="parking_unknown">주차 모름</string>
+    <string name="parking_available_short">가능</string>
+    <string name="parking_unavailable_short">불가</string>
+    <string name="parking_unknown_short">모름</string>
+
+    <!-- 별점 -->
+    <string name="rating_taste">맛</string>
+    <string name="rating_clean">청결</string>
+    <string name="rating_mood">분위기</string>
+    <string name="rating_none">–</string>
+    <string name="rating_line">맛 %1$s · 청결 %2$s · 분위기 %3$s</string>
+    <string name="rating_star_cd">%1$s %2$d점</string>
+    <string name="rating_average_cd">평균 %1$s점</string>
+
+    <!-- 공통 버튼과 설명 -->
+    <string name="cd_back">뒤로</string>
+    <string name="cd_close">닫기</string>
+    <string name="cd_search">찾기</string>
+    <string name="cd_add_place">맛집 추가</string>
+    <string name="cd_copy_address">주소 복사</string>
+    <string name="cd_naver_search">네이버에서 가게 찾기</string>
+    <string name="cd_selected">선택됨</string>
+    <string name="toast_address_copied">주소를 복사했어요</string>
+    <string name="error_unknown">문제가 생겼어요. 다시 시도해 주세요</string>
+
+    <!-- 안내와 예외(화면설계서 '안내와 예외'의 창 18개 중 앱이 띄우는 15개. 나머지 3개는 안드로이드 권한 창) -->
+    <string name="notice_no_address_title">주소를 직접 적어 주세요</string>
+    <string name="notice_no_address_body">인터넷이나 GPS가 연결되어 있지 않아 현재 위치 주소를 가져오지 못했어요.</string>
+    <string name="notice_not_found_title">위치를 찾지 못했어요</string>
+    <string name="notice_not_found_body">적은 주소로는 지도에 핀을 꽂을 수 없어요. 지도에서 위치를 정해 주세요.</string>
+    <string name="notice_location_denied_title">현재 위치를 쓸 수 없어요</string>
+    <string name="notice_location_denied_body">위치 권한이 없어요. 주소는 직접 적거나 지도에서 정할 수 있어요.</string>
+    <string name="notice_camera_denied_title">사진을 찍을 수 없어요</string>
+    <string name="notice_camera_denied_body">카메라 권한이 없어요. 권한을 허용하면 사진을 찍을 수 있어요.</string>
+    <string name="notice_photos_denied_title">사진을 고를 수 없어요</string>
+    <string name="notice_photos_denied_body">사진 권한이 없어요. 권한을 허용하면 앨범에서 고를 수 있어요.</string>
+    <string name="notice_duplicate_title">같은 가게가 이미 있어요</string>
+    <string name="notice_duplicate_body">%1$s · %2$s · %3$s\n그래도 저장할까요?</string>
+    <string name="notice_no_kakao_title">카카오톡이 없어요</string>
+    <string name="notice_no_kakao_body">목록을 글로 복사해서 문자나 다른 앱에 붙여 넣을 수 있어요.</string>
+    <string name="notice_over_limit_title">50곳까지 보낼 수 있어요</string>
+    <string name="notice_over_limit_body">이 지역에는 %1$d곳이 있어요. 최신순으로 앞의 50곳만 보낼까요?</string>
+    <string name="notice_restore_choice_title">어떻게 불러올까요?</string>
+    <string name="notice_restore_choice_body">합치면 지금 목록에 백업 내용을 더하고, 같은 가게는 건너뛰어요. 바꾸면 지금 목록은 사라져요.</string>
+    <string name="notice_backup_not_ours_title">불러올 수 없는 파일이에요</string>
+    <string name="notice_backup_not_ours_body">냠냠지도에서 만든 백업 파일을 골라 주세요.</string>
+    <string name="notice_backup_corrupted_title">파일이 손상됐어요</string>
+    <string name="notice_backup_corrupted_body">이 백업 파일은 읽을 수 없어요. 다른 백업 파일을 골라 주세요.</string>
+    <string name="notice_backup_newer_title">앱을 업데이트해 주세요</string>
+    <string name="notice_backup_newer_body">이 파일은 더 새 버전에서 만들었어요. 업데이트한 뒤 다시 불러와 주세요.</string>
+    <string name="notice_storage_full_title">저장 공간이 모자라요</string>
+    <string name="notice_storage_full_body">기기 저장 공간을 비운 뒤 다시 해 주세요.</string>
+    <string name="notice_leave_title">나갈까요?</string>
+    <string name="notice_leave_body">나가면 적은 내용이 사라져요.</string>
+    <string name="notice_delete_title">이 맛집을 지울까요?</string>
+    <string name="notice_delete_body">지우면 되돌릴 수 없어요.</string>
+    <string name="notice_error_title">문제가 생겼어요</string>
+    <string name="notice_error_body">다시 시도해 주세요.</string>
+
+    <string name="btn_ok">확인</string>
+    <string name="btn_close">닫기</string>
+    <string name="btn_cancel">취소</string>
+    <string name="btn_later">나중에</string>
+    <string name="btn_pick_location">위치 정하기</string>
+    <string name="btn_open_settings">설정 열기</string>
+    <string name="btn_save_anyway">그래도 저장</string>
+    <string name="btn_copy_as_text">글로 복사</string>
+    <string name="btn_pick_region_again">지역 다시 고르기</string>
+    <string name="btn_send_fifty">50곳 보내기</string>
+    <string name="btn_merge">합치기</string>
+    <string name="btn_replace">바꾸기</string>
+    <string name="btn_update">업데이트</string>
+    <string name="btn_keep_writing">계속 적기</string>
+    <string name="btn_leave">나가기</string>
+    <string name="btn_delete">지우기</string>
+</resources>
