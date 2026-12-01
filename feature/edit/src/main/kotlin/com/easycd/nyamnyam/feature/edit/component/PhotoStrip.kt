@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -85,38 +86,29 @@ private fun DraggableThumb(
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
 ) {
+    val drag = remember(photo) { ThumbDrag() }
     val haptic = LocalHapticFeedback.current
-    var dragX by remember(photo) { mutableFloatStateOf(0f) }
-    var dragging by remember(photo) { mutableStateOf(false) }
     val description = stringResource(R.string.edit_photo_cd, index + 1)
     Box(
         Modifier
-            .zIndex(if (dragging) 1f else 0f)
+            .zIndex(if (drag.dragging) 1f else 0f)
             .graphicsLayer {
-                translationX = dragX
-                val s = if (dragging) 1.1f else 1f
+                translationX = drag.x
+                val s = if (drag.dragging) 1.1f else 1f
                 scaleX = s
                 scaleY = s
             }.pointerInput(photo, index, count) {
                 detectDragGesturesAfterLongPress(
                     onDragStart = {
-                        dragging = true
+                        drag.dragging = true
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onDrag = { change, amount ->
                         change.consume()
-                        dragX += amount.x
+                        drag.x += amount.x
                     },
-                    onDragEnd = {
-                        val target = (index + (dragX / stepPx).roundToInt()).coerceIn(0, count - 1)
-                        dragging = false
-                        dragX = 0f
-                        if (target != index) onMove(index, target)
-                    },
-                    onDragCancel = {
-                        dragging = false
-                        dragX = 0f
-                    },
+                    onDragEnd = { drag.end(index, count, stepPx)?.let { onMove(index, it) } },
+                    onDragCancel = { drag.cancel() },
                 )
             },
     ) {
@@ -131,7 +123,33 @@ private fun DraggableThumb(
                     .semantics { contentDescription = description },
         )
         if (index == 0) LeadBadge(Modifier.align(Alignment.BottomStart))
-        RemoveBadge(onClick = { onRemove(index) }, modifier = Modifier.align(Alignment.TopEnd))
+        // X의 누르는 영역(48dp)은 오른쪽 위로 사진 밖까지 내밀어, 사진 가운데를 누르면 지워지지 않고 대표가 되게 한다.
+        RemoveBadge(
+            onClick = { onRemove(index) },
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = BADGE_OUTSET, y = -BADGE_OUTSET),
+        )
+    }
+}
+
+/** 사진 하나를 길게 눌러 끄는 동안의 상태 */
+private class ThumbDrag {
+    var x by mutableFloatStateOf(0f)
+    var dragging by mutableStateOf(false)
+
+    /** 끌기를 끝낸다. 자리가 바뀌었으면 새 자리를 돌려준다. */
+    fun end(
+        index: Int,
+        count: Int,
+        stepPx: Float,
+    ): Int? {
+        val target = (index + (x / stepPx).roundToInt()).coerceIn(0, count - 1)
+        cancel()
+        return target.takeIf { it != index }
+    }
+
+    fun cancel() {
+        dragging = false
+        x = 0f
     }
 }
 
@@ -157,7 +175,7 @@ private fun RemoveBadge(
     modifier: Modifier,
 ) {
     val c = NyamTheme.colors
-    // 그림은 20dp지만 누르는 영역은 48dp. 그림은 사진 오른쪽 위 모서리에 붙여 둔다.
+    // 그림은 20dp지만 누르는 영역은 48dp. 영역은 사진 밖으로 나가 있고, 그림은 영역의 왼쪽 아래(= 사진 오른쪽 위 안쪽)에 둔다.
     Box(
         modifier
             .size(Dimens.touch)
@@ -165,8 +183,8 @@ private fun RemoveBadge(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.edit_photo_delete_cd),
                 onClick = onClick,
-            ).padding(4.dp),
-        contentAlignment = Alignment.TopEnd,
+            ).padding(2.dp),
+        contentAlignment = Alignment.BottomStart,
     ) {
         Box(
             Modifier
@@ -238,3 +256,6 @@ private fun SourceItem(
         modifier = Modifier.heightIn(min = 48.dp),
     )
 }
+
+/** X의 누르는 영역을 사진 밖(오른쪽 위)으로 내미는 정도. 사진 가운데(28dp)에 닿지 않게 한다. */
+private val BADGE_OUTSET = 22.dp

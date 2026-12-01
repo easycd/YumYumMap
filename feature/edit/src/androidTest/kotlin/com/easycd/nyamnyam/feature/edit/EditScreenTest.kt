@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
+import com.easycd.nyamnyam.domain.model.Photo
+import com.easycd.nyamnyam.domain.model.PlaceDraft
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -94,5 +96,19 @@ class EditScreenTest {
             ).performScrollTo()
             .performClick()
         assertTrue(EditEvent.SaveClicked in events)
+    }
+
+    @Test
+    fun tappingPhotoMakesItCoverInsteadOfDeleting() {
+        val photos = listOf(Photo("a.jpg"), Photo("b.jpg"), Photo("c.jpg"))
+        show(EditUiState(loaded = true, draft = PlaceDraft(photos = photos)))
+
+        rule
+            .onNodeWithContentDescription(context.getString(R.string.edit_photo_cd, 3))
+            .performScrollTo()
+            .performClick()
+
+        assertTrue(EditEvent.PhotoMoved(2, 0) in events)
+        assertTrue(events.none { it is EditEvent.PhotoRemoved })
     }
 }
