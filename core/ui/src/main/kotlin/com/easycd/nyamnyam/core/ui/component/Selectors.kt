@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
 import com.easycd.nyamnyam.core.ui.theme.Dimens
@@ -144,12 +146,15 @@ private fun RowScope.SegmentCell(
     ) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (on) SelectedMark(c.ink)
+            // 좁은 화면에 큰 글씨면 체크 옆 글자가 '…'로 잘리므로, 칸에 맞춰 조금씩 줄인다.
+            val style = NyamTheme.type.label.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold)
             Text(
                 text,
-                style = NyamTheme.type.label.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold),
+                style = style,
                 color = if (on) c.ink else c.ink2,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = MIN_SEGMENT_SIZE, maxFontSize = style.fontSize),
             )
         }
     }
@@ -160,3 +165,5 @@ private fun RowScope.SegmentCell(
 private fun SelectedMark(tint: Color) {
     Icon(NyamIcons.Check, contentDescription = null, tint = tint, modifier = Modifier.padding(end = 3.dp).size(14.dp))
 }
+
+private val MIN_SEGMENT_SIZE = 10.sp

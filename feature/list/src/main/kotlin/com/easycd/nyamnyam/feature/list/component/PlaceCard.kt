@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -125,7 +126,7 @@ private fun CardContent(
             modifier = Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            NameRow(place)
+            NameRow(place, compact)
             RegionParkingLine(place)
             if (!compact) {
                 Text(
@@ -141,15 +142,19 @@ private fun CardContent(
     }
 }
 
+/** 가게 이름과 종류. 좁은 칸(큰 글씨, 플립)에서는 별점 줄 대신 이름을 두 줄까지 보여 준다. */
 @Composable
-private fun NameRow(place: Place) {
+private fun NameRow(
+    place: Place,
+    compact: Boolean,
+) {
     val c = NyamTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            place.name,
-            style = NyamTheme.type.placeName,
+            if (compact) keepWords(place.name) else place.name,
+            style = NyamTheme.type.placeName.copy(lineBreak = LineBreak.Heading),
             color = c.ink,
-            maxLines = 1,
+            maxLines = if (compact) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
@@ -207,3 +212,12 @@ private fun cardDescription(place: Place): String =
         place.parking.label(),
         formatAverage(place.rating.average),
     )
+
+/**
+ * 두 줄로 나눌 때 '성수 파/스타'처럼 낱말 가운데서 끊지 않도록, 낱말 안 글자 사이에 보이지 않는
+ * 이음표(U+2060)를 넣는다. 띄어쓰기에서만 줄이 바뀐다. 한 낱말이 한 줄보다 길면 그때는 어쩔 수 없이 끊긴다.
+ */
+internal fun keepWords(text: String): String =
+    text.split(' ').joinToString(" ") { word -> word.toList().joinToString(WORD_JOINER) }
+
+private const val WORD_JOINER = "⁠"
