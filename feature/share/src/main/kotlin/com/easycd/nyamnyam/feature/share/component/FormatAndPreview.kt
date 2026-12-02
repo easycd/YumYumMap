@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.easycd.nyamnyam.core.ui.component.keepWords
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.icon.NyamIcons
 import com.easycd.nyamnyam.core.ui.theme.NyamTheme
@@ -97,12 +98,12 @@ private fun FormatCard(
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Icon(option.icon, null, tint = if (on) c.accent else c.ink, modifier = Modifier.size(22.dp))
             Text(
-                stringResource(option.title),
+                keepWords(stringResource(option.title)),
                 style = NyamTheme.type.bodyBold,
                 color = c.ink,
                 modifier = Modifier.padding(top = 6.dp),
             )
-            Text(stringResource(option.hint), style = NyamTheme.type.caption, color = c.ink2)
+            Text(keepWords(stringResource(option.hint)), style = NyamTheme.type.caption, color = c.ink2)
         }
         Box(
             Modifier

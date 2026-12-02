@@ -1,4 +1,4 @@
-package com.easycd.nyamnyam.feature.list.component
+package com.easycd.nyamnyam.core.ui.component
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,11 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.easycd.nyamnyam.core.ui.category.label
 import com.easycd.nyamnyam.core.ui.component.LocalToastState
 import com.easycd.nyamnyam.core.ui.component.PillButton
@@ -158,7 +161,12 @@ private fun Tags(place: Place) {
             Parking.UNAVAILABLE -> c.bad
             Parking.UNKNOWN -> c.ink
         }
-    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // 큰 글씨나 좁은 화면에서 한 줄에 안 들어가면 다음 줄로 내린다(주차 정보가 화면 밖으로 밀리지 않게).
+    FlowRow(
+        Modifier.padding(top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Tag(place.category.label(), c.ink)
         if (place.region.fullLabel.isNotBlank()) Tag(place.region.fullLabel, c.ink)
         Tag(place.parking.label(), parkingColor)
@@ -217,8 +225,23 @@ private fun ScoreBar(
         delay(motion.ms(200).toLong())
         fill.animateTo(score / 5f, tween(motion.ms(500), easing = motion.ease))
     }
+    // 이름 칸과 점수 칸은 글자 크기를 따라 넓어진다. 고정 dp면 큰 글씨에서 '분/위/기'처럼 한 글자씩 꺾인다.
+    val density = LocalDensity.current
+    // 글자 크기를 먼저 dp로 바꾼 뒤 곱한다. Android 14부터는 큰 sp일수록 덜 커지므로(비선형) sp끼리 곱하면 모자란다.
+    val labelWidth =
+        with(density) {
+            NyamTheme.type.fieldLabel.fontSize
+                .toDp()
+        } * LABEL_EMS
+    val scoreWidth = with(density) { SCORE_WIDTH.toDp() }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = NyamTheme.type.fieldLabel, color = c.ink, modifier = Modifier.width(44.dp))
+        Text(
+            label,
+            style = NyamTheme.type.fieldLabel,
+            color = c.ink,
+            maxLines = 1,
+            modifier = Modifier.width(labelWidth),
+        )
         Box(
             Modifier
                 .weight(1f)
@@ -234,6 +257,12 @@ private fun ScoreBar(
                     .background(c.star),
             )
         }
-        Text(scoreText(score), style = NyamTheme.type.fieldLabel, color = c.ink, modifier = Modifier.width(14.dp))
+        Text(scoreText(score), style = NyamTheme.type.fieldLabel, color = c.ink, modifier = Modifier.width(scoreWidth))
     }
 }
+
+/** 별점 막대 앞 이름 칸의 폭: 가장 긴 이름('분위기', 세 글자)이 들어가는 글자 수. 글자 크기를 따른다. */
+private const val LABEL_EMS = 3.4f
+
+/** 뒤 점수 칸의 폭. 글자 크기 설정을 따르도록 sp로 둔다. */
+private val SCORE_WIDTH = 14.sp

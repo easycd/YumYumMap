@@ -1,6 +1,8 @@
 package com.easycd.nyamnyam.feature.edit.component
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -159,16 +161,13 @@ private fun RatingsBox(
             ratingRows.forEachIndexed { i, (kind, labelRes) ->
                 if (i > 0) HorizontalDivider(color = NyamTheme.colors.line)
                 val label = stringResource(labelRes)
-                androidx.compose.foundation.layout.Row(
+                // 이름 옆에 별 다섯 개가 안 들어가면(큰 글씨, 플립) 별을 다음 줄로 내린다. 이름이 한 글자씩 꺾이지 않게.
+                FlowRow(
                     Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        label,
-                        style = NyamTheme.type.bodyBold,
-                        color = NyamTheme.colors.ink,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Text(label, style = NyamTheme.type.bodyBold, color = NyamTheme.colors.ink)
                     StarRatingInput(label, rating.of(kind), { onChange(kind, it) })
                 }
             }

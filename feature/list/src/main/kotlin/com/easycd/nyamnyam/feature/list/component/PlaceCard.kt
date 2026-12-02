@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.easycd.nyamnyam.core.ui.category.label
 import com.easycd.nyamnyam.core.ui.component.AverageBadge
 import com.easycd.nyamnyam.core.ui.component.PlacePhoto
+import com.easycd.nyamnyam.core.ui.component.keepWords
 import com.easycd.nyamnyam.core.ui.component.ratingLine
 import com.easycd.nyamnyam.core.ui.glass.GlassSurface
 import com.easycd.nyamnyam.core.ui.theme.Dimens
@@ -212,12 +213,3 @@ private fun cardDescription(place: Place): String =
         place.parking.label(),
         formatAverage(place.rating.average),
     )
-
-/**
- * 두 줄로 나눌 때 '성수 파/스타'처럼 낱말 가운데서 끊지 않도록, 낱말 안 글자 사이에 보이지 않는
- * 이음표(U+2060)를 넣는다. 띄어쓰기에서만 줄이 바뀐다. 한 낱말이 한 줄보다 길면 그때는 어쩔 수 없이 끊긴다.
- */
-internal fun keepWords(text: String): String =
-    text.split(' ').joinToString(" ") { word -> word.toList().joinToString(WORD_JOINER) }
-
-private const val WORD_JOINER = "⁠"

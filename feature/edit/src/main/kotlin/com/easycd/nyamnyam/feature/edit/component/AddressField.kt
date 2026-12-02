@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -164,10 +165,12 @@ fun AddressHint(
             region != Region.UNKNOWN -> R.string.edit_hint_check
             else -> R.string.edit_hint_type
         }
-    Row(
+    // 칩과 안내가 한 줄에 안 들어가면 안내를 다음 줄로 내린다(큰 글씨에서 한 글자씩 세로로 꺾이지 않게).
+    FlowRow(
         Modifier.fillMaxWidth().padding(start = 2.dp, top = 8.dp).heightIn(min = 28.dp),
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         AnimatedVisibility(
             visible = region != Region.UNKNOWN && !finding,
