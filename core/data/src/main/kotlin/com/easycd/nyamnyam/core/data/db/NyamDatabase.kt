@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase
  */
 @Database(
     entities = [PlaceEntity::class, PhotoEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class NyamDatabase : RoomDatabase() {

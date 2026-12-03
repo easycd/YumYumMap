@@ -6,6 +6,7 @@ import com.easycd.nyamnyam.core.data.db.PlaceWithPhotos
 import com.easycd.nyamnyam.core.data.device.IntentExternalLinks
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.GeoPoint
+import com.easycd.nyamnyam.domain.model.OpeningHours
 import com.easycd.nyamnyam.domain.model.Parking
 import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.Region
@@ -22,7 +23,7 @@ class PlaceMapperTest {
     fun roundTrip() {
         val original =
             place(id = 7, photos = listOf(Photo("a.jpg"), Photo("b.jpg"), Photo("c.jpg")))
-                .copy(parking = Parking.AVAILABLE, memo = "면이 쫄깃해요")
+                .copy(parking = Parking.AVAILABLE, hours = OpeningHours("매일 11:00~21:00, 월 휴무"), memo = "면이 쫄깃해요")
         val entity = PlaceMapper.toEntity(original)
         val photos = PlaceMapper.photoNames(original).mapIndexed { i, name -> PhotoEntity(i + 1L, 7, name, i) }
 
@@ -63,6 +64,15 @@ class PlaceMapperTest {
 
         assertEquals(Category.ETC, read.category)
         assertEquals(Parking.UNKNOWN, read.parking)
+    }
+
+    @Test
+    @DisplayName("운영시간이 없던 행은 빈 운영시간으로 읽는다")
+    fun emptyHours() {
+        val entity = PlaceMapper.toEntity(place(id = 1))
+
+        assertEquals("", entity.hours)
+        assertEquals(OpeningHours.EMPTY, PlaceMapper.toDomain(PlaceWithPhotos(entity, emptyList())).hours)
     }
 
     @Test

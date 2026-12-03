@@ -60,6 +60,14 @@ fun EditForm(
             onSelect = { onEvent(EditEvent.ParkingPicked(it)) },
         )
     }
+    FormField(stringResource(R.string.edit_hours)) {
+        GlassTextField(
+            value = state.draft.hours.text,
+            onValueChange = { onEvent(EditEvent.HoursChanged(it)) },
+            placeholder = stringResource(R.string.edit_hours_hint),
+            label = stringResource(R.string.edit_hours),
+        )
+    }
     FormField(stringResource(R.string.edit_memo)) {
         GlassTextField(
             value = state.draft.memo,

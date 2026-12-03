@@ -3,6 +3,7 @@ package com.easycd.nyamnyam.feature.edit
 import androidx.lifecycle.SavedStateHandle
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.GeoPoint
+import com.easycd.nyamnyam.domain.model.OpeningHours
 import com.easycd.nyamnyam.domain.model.Parking
 import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.PlaceDraft
@@ -32,6 +33,7 @@ internal object DraftSaver {
         handle[PREFIX + "location"] = draft.location?.let { doubleArrayOf(it.lat, it.lng) }
         handle[PREFIX + "rating"] = intArrayOf(draft.rating.taste, draft.rating.clean, draft.rating.mood)
         handle[PREFIX + "parking"] = draft.parking.name
+        handle[PREFIX + "hours"] = draft.hours.text
         handle[PREFIX + "memo"] = draft.memo
         handle[PREFIX + "photos"] = ArrayList(draft.photos.map { it.fileName })
         handle[PREFIX + "createdAt"] = draft.createdAt?.toEpochMilli()
@@ -66,6 +68,7 @@ internal object DraftSaver {
                             handle[PREFIX + "parking"] ?: "",
                         )
                     }.getOrDefault(Parking.UNKNOWN),
+                hours = OpeningHours(handle[PREFIX + "hours"] ?: ""),
                 memo = handle[PREFIX + "memo"] ?: "",
                 photos = handle.get<ArrayList<String>>(PREFIX + "photos").orEmpty().map(::Photo),
                 createdAt = handle.get<Long>(PREFIX + "createdAt")?.let(Instant::ofEpochMilli),

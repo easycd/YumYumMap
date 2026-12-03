@@ -28,6 +28,8 @@
     <string name="edit_photo_from_album">앨범에서 고르기</string>
     <string name="edit_photo_from_camera">사진 찍기</string>
     <string name="edit_parking">주차</string>
+    <string name="edit_hours">운영시간</string>
+    <string name="edit_hours_hint">예: 매일 11:00~21:00, 월 휴무</string>
     <string name="edit_memo">메모</string>
     <string name="edit_memo_hint">추천 메뉴, 같이 간 사람, 다음에 먹을 것</string>
     <string name="edit_save">저장</string>

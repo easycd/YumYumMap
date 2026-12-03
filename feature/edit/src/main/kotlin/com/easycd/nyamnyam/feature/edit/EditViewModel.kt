@@ -9,6 +9,7 @@ import com.easycd.nyamnyam.core.ui.notice.toNotice
 import com.easycd.nyamnyam.domain.common.AppError
 import com.easycd.nyamnyam.domain.common.Outcome
 import com.easycd.nyamnyam.domain.model.AppPermission
+import com.easycd.nyamnyam.domain.model.OpeningHours
 import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.Place
 import com.easycd.nyamnyam.domain.model.PlaceDraft
@@ -86,6 +87,7 @@ class EditViewModel
                 is EditEvent.LocationPicked -> picked(event.picked)
                 is EditEvent.RatingChanged -> edit { copy(rating = rating.with(event.kind, event.value)) }
                 is EditEvent.ParkingPicked -> edit { copy(parking = event.parking) }
+                is EditEvent.HoursChanged -> edit { copy(hours = OpeningHours.of(event.hours)) }
                 is EditEvent.MemoChanged -> edit { copy(memo = event.memo) }
                 is EditEvent.PhotosPicked -> addPhotos(event.uris)
                 is EditEvent.PhotoRemoved -> removePhoto(event.index)

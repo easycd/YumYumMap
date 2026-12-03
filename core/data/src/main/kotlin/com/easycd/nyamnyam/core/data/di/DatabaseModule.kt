@@ -2,6 +2,7 @@ package com.easycd.nyamnyam.core.data.di
 
 import android.content.Context
 import androidx.room.Room
+import com.easycd.nyamnyam.core.data.db.Migrations
 import com.easycd.nyamnyam.core.data.db.NyamDatabase
 import com.easycd.nyamnyam.core.data.db.PlaceDao
 import dagger.Module
@@ -18,7 +19,11 @@ object DatabaseModule {
     @Singleton
     fun database(
         @ApplicationContext context: Context,
-    ): NyamDatabase = Room.databaseBuilder(context, NyamDatabase::class.java, NyamDatabase.NAME).build()
+    ): NyamDatabase =
+        Room
+            .databaseBuilder(context, NyamDatabase::class.java, NyamDatabase.NAME)
+            .addMigrations(*Migrations.ALL)
+            .build()
 
     @Provides
     fun placeDao(database: NyamDatabase): PlaceDao = database.placeDao()

@@ -68,6 +68,10 @@ sealed interface EditEvent {
         val parking: Parking,
     ) : EditEvent
 
+    data class HoursChanged(
+        val hours: String,
+    ) : EditEvent
+
     data class MemoChanged(
         val memo: String,
     ) : EditEvent

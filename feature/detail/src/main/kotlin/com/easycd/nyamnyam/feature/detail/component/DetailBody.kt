@@ -73,6 +73,7 @@ fun DetailBody(
                 modifier = Modifier.semantics { heading() },
             )
             AddressRow(place.address)
+            if (!place.hours.isBlank) HoursRow(place.hours)
             Tags(place)
             ScoreBlock(place.rating)
             if (place.memo.isNotBlank()) Memo(place.memo)

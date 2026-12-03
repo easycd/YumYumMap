@@ -9,6 +9,7 @@ import com.easycd.nyamnyam.domain.common.Outcome
 import com.easycd.nyamnyam.domain.model.AppPermission
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.GeoPoint
+import com.easycd.nyamnyam.domain.model.OpeningHours
 import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.PlaceId
 import com.easycd.nyamnyam.domain.model.Region
@@ -156,6 +157,40 @@ class EditViewModelTest {
                         .rating.taste,
                 )
             }
+        }
+
+    @Test
+    @DisplayName("운영시간은 앞뒤 공백을 지워 저장되고, 접었다 펴도 적던 값이 남는다")
+    fun hours() =
+        runTest {
+            val handle = SavedStateHandle()
+            val vm = viewModel(handle)
+            vm.onEvent(EditEvent.LocationPermissionResult(true))
+            vm.onEvent(EditEvent.NameChanged("골목 손칼국수"))
+            vm.onEvent(EditEvent.HoursChanged(" 매일 11:00~21:00, 월 휴무 "))
+
+            assertEquals(
+                OpeningHours(" 매일 11:00~21:00, 월 휴무 "),
+                viewModel(handle)
+                    .state.value.draft.hours,
+            )
+            vm.onEvent(EditEvent.SaveClicked)
+            assertEquals(
+                "매일 11:00~21:00, 월 휴무",
+                repo.current
+                    .single()
+                    .hours.text,
+            )
+        }
+
+    @Test
+    @DisplayName("운영시간만 적고 닫아도 적던 내용이 있다고 묻는다")
+    fun leaveWithHours() =
+        runTest {
+            val vm = viewModel()
+            vm.onEvent(EditEvent.HoursChanged("매일"))
+            vm.onEvent(EditEvent.CloseRequested)
+            assertEquals(Notice.LeaveEditing, vm.state.value.notice)
         }
 
     @Test

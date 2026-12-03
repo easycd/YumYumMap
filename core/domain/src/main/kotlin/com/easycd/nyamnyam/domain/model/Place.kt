@@ -13,6 +13,8 @@ data class Place(
     val location: GeoPoint?,
     val rating: Rating,
     val parking: Parking,
+    /** 비어 있어도 된다. */
+    val hours: OpeningHours = OpeningHours.EMPTY,
     val memo: String,
     /** 최대 [MAX_PHOTOS]장. 맨 앞이 대표 사진. */
     val photos: List<Photo>,

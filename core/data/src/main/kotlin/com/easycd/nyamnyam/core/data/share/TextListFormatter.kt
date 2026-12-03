@@ -8,12 +8,13 @@ import com.easycd.nyamnyam.domain.port.ShareIds
 import javax.inject.Inject
 
 /**
- * 텍스트 목록: 가게 이름, 종류, 주소, 별점 3개, 주차. 받는 사람이 주소를 복사할 수 있다.
+ * 텍스트 목록: 가게 이름, 종류, 주소, 운영시간(적은 곳만), 별점 3개, 주차. 받는 사람이 주소를 복사할 수 있다.
  *
  * 냠냠지도 맛집 2곳
  *
  * 1. 골목 손칼국수 (한식)
  * 서울 마포구 동교로38길 12
+ * 운영시간 매일 11:00~21:00, 월 휴무
  * 맛 5 · 청결 4 · 분위기 4 · 주차 불가
  */
 class TextListFormatter
@@ -35,6 +36,7 @@ class TextListFormatter
                     append('\n')
                     append(place.address)
                     append('\n')
+                    texts.hoursLine(place)?.let { append(it).append('\n') }
                     append(texts.ratingLine(place))
                 }
             }

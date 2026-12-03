@@ -6,6 +6,7 @@
     <string name="detail_edit_cd">수정</string>
     <string name="detail_delete_cd">삭제</string>
     <string name="detail_photo_cd">%1$s 사진 %2$d/%3$d. 누르면 크게 보기</string>
+    <string name="detail_hours">운영시간</string>
     <string name="detail_average">평균</string>
     <string name="detail_naver">네이버에서 가게 찾기</string>
     <string name="detail_saved_on">%1$s 저장</string>

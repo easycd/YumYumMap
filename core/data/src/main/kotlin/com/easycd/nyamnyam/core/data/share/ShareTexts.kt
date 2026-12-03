@@ -33,6 +33,10 @@ class ShareTexts
             )
         }
 
+        /** 운영시간을 적은 곳만 한 줄. 안 적었으면 null. */
+        fun hoursLine(place: Place): String? =
+            place.hours.takeUnless { it.isBlank }?.let { context.getString(R.string.share_item_hours, it.text) }
+
         fun average(place: Place): String =
             place.rating.average?.let { String.format(Locale.ROOT, "%.1f", it) } ?: none()
 

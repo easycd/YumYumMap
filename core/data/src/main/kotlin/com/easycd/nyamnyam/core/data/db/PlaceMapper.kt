@@ -2,6 +2,7 @@ package com.easycd.nyamnyam.core.data.db
 
 import com.easycd.nyamnyam.domain.model.Category
 import com.easycd.nyamnyam.domain.model.GeoPoint
+import com.easycd.nyamnyam.domain.model.OpeningHours
 import com.easycd.nyamnyam.domain.model.Parking
 import com.easycd.nyamnyam.domain.model.Photo
 import com.easycd.nyamnyam.domain.model.Place
@@ -28,6 +29,7 @@ internal object PlaceMapper {
                     p.mood.coerceIn(0, Rating.MAX),
                 ),
             parking = parkingOf(p.parking),
+            hours = OpeningHours(p.hours),
             memo = p.memo,
             photos = row.photos.sortedBy { it.sortOrder }.map { Photo(it.fileName) },
             createdAt = Instant.ofEpochMilli(p.createdAt),
@@ -49,6 +51,7 @@ internal object PlaceMapper {
             clean = place.rating.clean,
             mood = place.rating.mood,
             parking = parkingKey(place.parking),
+            hours = place.hours.text,
             memo = place.memo,
             createdAt = place.createdAt.toEpochMilli(),
         )

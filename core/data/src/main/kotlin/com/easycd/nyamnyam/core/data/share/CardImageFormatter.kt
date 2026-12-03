@@ -26,7 +26,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 /**
- * 카드 이미지: 사진, 이름, 평균, 주소를 담은 그림. 여러 곳이어도 세로로 긴 한 장으로 그린다(기술서 12장).
+ * 카드 이미지: 사진, 이름, 평균, 주소, 운영시간(적은 곳만)을 담은 그림. 여러 곳이어도 세로로 긴 한 장으로 그린다(기술서 12장).
  * 50곳일 때도 너무 커지지 않도록 너비 1080px로 그리고 JPEG로 저장한다.
  */
 class CardImageFormatter
@@ -59,7 +59,7 @@ class CardImageFormatter
             }
 
         private fun draw(places: List<Place>): Bitmap {
-            val height = PAD * 2 + HEADER + places.size * ROW
+            val height = PAD * 2 + HEADER + places.sumOf(::rowHeight)
             val bitmap = createBitmap(WIDTH, height)
             val canvas = Canvas(bitmap)
             canvas.drawColor(BG)
@@ -69,16 +69,24 @@ class CardImageFormatter
                 (PAD + 70).toFloat(),
                 paint(56f, INK, bold = true),
             )
-            places.forEachIndexed { i, place -> drawRow(canvas, place, PAD + HEADER + i * ROW) }
+            var top = PAD + HEADER
+            places.forEach { place ->
+                drawRow(canvas, place, top)
+                top += rowHeight(place)
+            }
             return bitmap
         }
+
+        /** 운영시간을 적은 곳은 카드가 한 줄만큼 길다. */
+        private fun rowHeight(place: Place): Int = if (place.hours.isBlank) ROW else ROW + HOURS_LINE
 
         private fun drawRow(
             canvas: Canvas,
             place: Place,
             top: Int,
         ) {
-            val card = RectF(PAD.toFloat(), top.toFloat(), (WIDTH - PAD).toFloat(), (top + ROW - GAP).toFloat())
+            val card =
+                RectF(PAD.toFloat(), top.toFloat(), (WIDTH - PAD).toFloat(), (top + rowHeight(place) - GAP).toFloat())
             canvas.drawRoundRect(card, 36f, 36f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CARD })
             val photo = RectF(card.left + 24, card.top + 24, card.left + 24 + THUMB, card.top + 24 + THUMB)
             drawPhoto(canvas, place, photo)
@@ -92,6 +100,9 @@ class CardImageFormatter
             )
             canvas.drawText("★ ${texts.average(place)}", x, card.top + 146, paint(40f, STAR, bold = true))
             canvas.drawText(ellipsize(place.address, 34f, width), x, card.top + 204, paint(34f, INK2))
+            texts.hoursLine(place)?.let {
+                canvas.drawText(ellipsize(it, 34f, width), x, card.top + 204 + HOURS_LINE, paint(34f, INK2))
+            }
         }
 
         private fun drawPhoto(
@@ -165,6 +176,7 @@ class CardImageFormatter
             const val HEADER = 120
             const val ROW = 280
             const val GAP = 24
+            const val HOURS_LINE = 52
             const val THUMB = 208f
 
             // 화면설계서 화이트 모드 색. 받는 사람의 화면 모드와 상관없이 같은 그림이 간다.

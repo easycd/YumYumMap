@@ -32,6 +32,7 @@ data class PlaceEntity(
     val clean: Int,
     val mood: Int,
     val parking: String,
+    @ColumnInfo(defaultValue = "") val hours: String = "",
     val memo: String,
     @ColumnInfo(name = "created_at") val createdAt: Long,
 )
