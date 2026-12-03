@@ -5,8 +5,10 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -84,9 +86,30 @@ fun NyamChip(
 /**
  * 여러 개 중 하나를 고르는 유리 막대. 고른 칸으로 유리 알약이 미끄러져 간다.
  * 예: 음식 종류, 주차, 화면 모드, 찾는 방법
+ * 칸이 많으면 [perRow]개씩 여러 줄로 나눈다(좁은 화면과 큰 글씨에서 글자가 잘리지 않게).
  */
 @Composable
 fun <T> SegmentedControl(
+    options: List<T>,
+    selected: T?,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    perRow: Int = options.size,
+) {
+    val rows = options.chunked(perRow.coerceAtLeast(1))
+    if (rows.size == 1) {
+        SegmentRow(options, selected, label, onSelect, modifier)
+    } else {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
+            rows.forEach { row -> SegmentRow(row, selected, label, onSelect) }
+        }
+    }
+}
+
+/** 유리 막대 한 줄. 고른 항목이 다른 줄에 있으면 알약을 그리지 않는다. */
+@Composable
+private fun <T> SegmentRow(
     options: List<T>,
     selected: T?,
     label: @Composable (T) -> String,

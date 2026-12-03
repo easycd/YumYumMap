@@ -46,6 +46,8 @@ class ShareTexts
                     Category.KOREAN -> R.string.share_cat_korean
                     Category.WESTERN -> R.string.share_cat_western
                     Category.CHINESE -> R.string.share_cat_chinese
+                    Category.CAFE -> R.string.share_cat_cafe
+                    Category.ATTRACTION -> R.string.share_cat_attraction
                     Category.ETC -> R.string.share_cat_etc
                 },
             )

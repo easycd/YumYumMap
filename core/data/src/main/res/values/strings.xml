@@ -9,6 +9,8 @@
     <string name="share_cat_korean">한식</string>
     <string name="share_cat_western">양식</string>
     <string name="share_cat_chinese">중식</string>
+    <string name="share_cat_cafe">카페</string>
+    <string name="share_cat_attraction">관광지</string>
     <string name="share_cat_etc">기타</string>
     <string name="share_parking_available">주차 가능</string>
     <string name="share_parking_unavailable">주차 불가</string>

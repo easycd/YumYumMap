@@ -8,6 +8,8 @@
     <string name="cat_korean">한식</string>
     <string name="cat_western">양식</string>
     <string name="cat_chinese">중식</string>
+    <string name="cat_cafe">카페</string>
+    <string name="cat_attraction">관광지</string>
     <string name="cat_etc">기타</string>
 
     <!-- 주차 -->

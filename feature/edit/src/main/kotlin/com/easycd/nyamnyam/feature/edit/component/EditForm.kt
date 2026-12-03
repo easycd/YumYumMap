@@ -45,6 +45,7 @@ fun EditForm(
             state.draft.category,
             { it.label() },
             { onEvent(EditEvent.CategoryPicked(it)) },
+            perRow = CATEGORY_PER_ROW,
         )
     }
     AddressSection(state, onEvent)
@@ -182,3 +183,6 @@ private fun RatingsBox(
         }
     }
 }
+
+/** 여섯 칸을 세 개씩 두 줄로: 한식·양식·중식 / 카페·관광지·기타. */
+private const val CATEGORY_PER_ROW = 3

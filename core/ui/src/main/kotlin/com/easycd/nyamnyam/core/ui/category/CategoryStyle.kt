@@ -27,6 +27,8 @@ fun Category.style(): CategoryStyle =
         Category.KOREAN -> CategoryStyle(R.string.cat_korean, R.drawable.pin_korean, Color(0xFFC2410C))
         Category.WESTERN -> CategoryStyle(R.string.cat_western, R.drawable.pin_western, Color(0xFF1F6F8B))
         Category.CHINESE -> CategoryStyle(R.string.cat_chinese, R.drawable.pin_chinese, Color(0xFFB4232A))
+        Category.CAFE -> CategoryStyle(R.string.cat_cafe, R.drawable.pin_cafe, Color(0xFF7B3FA0))
+        Category.ATTRACTION -> CategoryStyle(R.string.cat_attraction, R.drawable.pin_attraction, Color(0xFF2F7D32))
         Category.ETC -> CategoryStyle(R.string.cat_etc, R.drawable.pin_etc, Color(0xFF6B5B4E))
     }
 

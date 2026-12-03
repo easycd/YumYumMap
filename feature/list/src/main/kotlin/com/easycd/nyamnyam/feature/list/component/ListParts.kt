@@ -80,7 +80,7 @@ fun RegionChipRow(
     RegionChips(chips, selected, { onEvent(ListEvent.RegionPicked(it)) }, onSearch, Modifier.padding(bottom = 10.dp))
 }
 
-/** 전체, 한식, 양식, 중식, 기타. 지역과 함께 걸 수 있다. */
+/** 전체, 한식, 양식, 중식 / 카페, 관광지, 기타. 두 줄로 나눠 좁은 화면과 큰 글씨에서도 잘리지 않는다. 지역과 함께 걸 수 있다. */
 @Composable
 fun CategoryBar(
     options: List<Category?>,
@@ -92,6 +92,7 @@ fun CategoryBar(
         selected = selected,
         label = { it?.label() ?: stringResource(UiR.string.cat_all) },
         onSelect = { onEvent(ListEvent.CategoryPicked(it)) },
+        perRow = CATEGORY_PER_ROW,
     )
 }
 
@@ -132,3 +133,6 @@ fun SortRow(
         }
     }
 }
+
+/** 전체를 포함해 일곱 칸: 앞줄 넷(전체·한식·양식·중식), 뒷줄 셋(카페·관광지·기타). */
+private const val CATEGORY_PER_ROW = 4

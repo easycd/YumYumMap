@@ -112,6 +112,25 @@ class ModelTest {
     }
 
     @Test
+    @DisplayName("카페와 관광지는 정한 글자로 저장되고 다시 읽힌다. 고르는 순서는 한식, 양식, 중식, 카페, 관광지, 기타")
+    fun cafeAndAttraction() {
+        assertEquals("cafe", Category.CAFE.key)
+        assertEquals("attraction", Category.ATTRACTION.key)
+        Category.entries.forEach { assertEquals(it, Category.fromKey(it.key)) }
+        assertEquals(
+            listOf(
+                Category.KOREAN,
+                Category.WESTERN,
+                Category.CHINESE,
+                Category.CAFE,
+                Category.ATTRACTION,
+                Category.ETC,
+            ),
+            Category.entries,
+        )
+    }
+
+    @Test
     @DisplayName("시·도의 긴 이름과 나라 이름을 짧게 맞춘다")
     fun case13() {
         assertEquals(Region("서울", "마포구", "연남동"), RegionParser.parse("대한민국 서울특별시 마포구 연남동 239-10"))
